@@ -1,4 +1,4 @@
-/* Offline procedural audio. Nothing is created before the player enables sound. */
+﻿/* Offline procedural audio. Nothing is created before the player enables sound. */
 (function (global) {
   'use strict';
   let context = null, master = null, ambient = null;
@@ -10,7 +10,7 @@
     const AudioContext = global.AudioContext || global.webkitAudioContext;
     if (!AudioContext) return false;
     context = new AudioContext();
-    master = context.createGain(); master.gain.value = .16; master.connect(context.destination);
+    master = context.createGain(); master.gain.value = .22; master.connect(context.destination);
     return true;
   }
   function later(fn, ms) {
@@ -42,6 +42,12 @@
     gain.gain.exponentialRampToValueAtTime(.0001, context.currentTime + duration);
     source.connect(filter); filter.connect(gain); gain.connect(master); source.start(); source.stop(context.currentTime + duration + .02);
   }
+  function strike(freq) {
+    // 木质敲击：极短噪声瞬态 + 快速衰减的基音 + 一层金属余韵
+    noise(.11, .22, 2400);
+    tone(freq, .22, { type: 'triangle', volume: .55, endFreq: freq * .92 });
+    tone(freq * 2.7, .16, { type: 'sine', volume: .12, endFreq: freq * 2.4 });
+  }
   const notes = [196, 392, 293.65, 196];
   function fourNotes(onVisual) {
     notes.forEach((frequency, index) => {
@@ -61,6 +67,9 @@
       case 'break': noise(.85, .5, 260); tone(67, .9, { type: 'sawtooth', volume: .3, endFreq: 28 }); break;
       case 'step': noise(.09, .05, 380); break;
       case 'sprout': tone(262, 1.5, { volume: .10 }); later(() => tone(330, 1.4, { volume: .09 }), 260); later(() => tone(392, 1.7, { volume: .08 }), 520); break;
+      case 'strike-low': strike(196); break;
+      case 'strike-high': strike(392); break;
+      case 'strike-mid': strike(293.65); break;
       case 'low': tone(notes[0], .5, { type: 'triangle', volume: .3 }); break;
       case 'high': tone(notes[1], .5, { type: 'triangle', volume: .3 }); break;
       case 'mid': tone(notes[2], .5, { type: 'triangle', volume: .3 }); break;
@@ -86,7 +95,7 @@
     if (!enabled) {
       if (!ensure()) return false;
       try { await context.resume(); } catch (_) { return false; }
-      enabled = true; master.gain.value = .16;
+      enabled = true; master.gain.value = .22;
     } else {
       enabled = false; stopAll();
       if (context) { try { await context.suspend(); } catch (_) {} }

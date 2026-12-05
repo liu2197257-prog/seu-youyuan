@@ -78,11 +78,35 @@
     backdrop(name) {
       return PineArt.sprite(name, 0, 0, 1280, 720, { 'class': 'scene-illustration', preserveAspectRatio: 'none' });
     },
+    paperCutOverlay() {
+      return `<g class="paper-cut-overlay" pointer-events="none"><defs>
+        <linearGradient id="pcLight" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff0c8" stop-opacity=".30"/>
+          <stop offset=".45" stop-color="#fff0c8" stop-opacity=".08"/>
+          <stop offset="1" stop-color="#2f2214" stop-opacity=".14"/>
+        </linearGradient>
+        <radialGradient id="pcVignette" cx=".48" cy=".44" r=".76">
+          <stop offset=".58" stop-color="#2c2115" stop-opacity="0"/>
+          <stop offset="1" stop-color="#2c2115" stop-opacity=".28"/>
+        </radialGradient>
+        <filter id="pcGrain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+          <feComponentTransfer><feFuncA type="linear" slope=".10"/></feComponentTransfer>
+          <feComposite operator="in" in2="SourceGraphic"/>
+        </filter></defs>
+        <rect width="1280" height="720" fill="url(#pcLight)"/>
+        <rect width="1280" height="720" fill="url(#pcVignette)"/>
+        <rect width="1280" height="720" fill="#c9b895" filter="url(#pcGrain)" opacity=".45"/></g>`;
+    },
     room(id, state, content) {
+      const midground = content.paperCut ? `<g class="paper-cut">${content.midground || ''}</g>` : (content.midground || '');
       return PineArt.scene(id, {
         background: content.backdrop ? U.backdrop(content.backdrop) :
           `<rect width="1280" height="720" fill="#d8ceb6"/><path d="M0 560H1280V720H0Z" fill="#b8aa8d"/><path d="M0 560H1280" stroke="#4c3e30" stroke-width="7"/>`,
-        midground: content.midground || '', interactable: content.interactable || '', overlay: content.overlay || '', character: content.character || ''
+        midground, interactable: content.interactable || '',
+        overlay: (content.overlay || '') + (content.paperCut ? U.paperCutOverlay() : ''),
+        character: content.character || ''
       }, { era: state.chapter });
     },
     cameraView(tree, lens, letter) {

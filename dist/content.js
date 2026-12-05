@@ -404,7 +404,7 @@
     },
     rehearsalRecord: {
       name: "排练记录",
-      description: "最后一排座位上的记录，以三个不同高度的图形标出低—高—中—低。"
+      description: "最后一排座位上的记录，以四根高低不同的柱子记录了一段音序。"
     },
     smallBell: {
       name: "小铃",

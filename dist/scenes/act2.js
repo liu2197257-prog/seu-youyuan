@@ -1,4 +1,4 @@
-/* Act II (1959): scene rendering only. Puzzle decisions remain in state/puzzles. */
+﻿/* Act II (1959): scene rendering only. Puzzle decisions remain in state/puzzles. */
 (function (global) {
   'use strict';
 
@@ -158,6 +158,7 @@
 
     hotspots += back('map');
     return U.room('act2-bldg54', state, {
+      paperCut: true,
       midground: furniture + documents,
       interactable: hotspots,
       overlay: overlay + (departed ? '' : `<path d="M93 348L11 552H433L365 348Z" fill="#d5caaa" opacity=".12"/>`),
@@ -217,6 +218,7 @@
       (adjusted ? U.hotspot('transmissionGear', '取下传动三轮纹齿轮', 1024, 468, 110, 110, 'TAKE', { item: 'transmissionGear' }) : '') +
       back('map');
     return U.room('act2-power', state, {
+      paperCut: true,
       midground: `<rect x="47" y="78" width="1186" height="488" fill="#aeb4aa" stroke="#4b4439" stroke-width="8"/>
         <path d="M48 385H1232M432 80V385M962 80V385" stroke="#878e83" stroke-width="3"/>
         <path d="M448 104H932V144H448Z" fill="#727d79" stroke="#47473e" stroke-width="5"/>
@@ -307,6 +309,7 @@
       U.hotspot('corridorDevice', '修复传动并刻第二圈', 879, 264, 293, 325, 'OPEN_DEVICE') +
       back('map');
     return U.room('act2-bldg55', state, {
+      paperCut: true,
       midground: `<rect x="48" y="72" width="1184" height="507" fill="#b4b3a4" stroke="#4b4237" stroke-width="8"/>
         <path d="M48 480L640 296L1232 480M48 579H1232M640 296V579" fill="none" stroke="#8b8c7e" stroke-width="3"/>
         <path d="M70 90L425 244V505L70 566ZM1210 90L855 244V505L1210 566Z" fill="#a4a799" stroke="#67695e" stroke-width="4"/>

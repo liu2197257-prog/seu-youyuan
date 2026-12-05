@@ -1,4 +1,4 @@
-/* 六朝松：所有视觉均为本地 CSS / SVG，无外部资源。 */
+﻿/* 六朝松：所有视觉均为本地 CSS / SVG，无外部资源。 */
 :root {
   color-scheme: light;
   --ink: #382d25;
@@ -128,6 +128,7 @@ body.force-landscape #stage {
 .ring-turn { transform-box: fill-box; transform-origin: center; transition: transform .18s ease-out; }
 .note-dot { opacity: .25; }
 .note-dot.active { opacity: 1; fill: #b28e4f; transform: scale(1.25); }
+.note-dot.sound-wave { animation: sound-wave 1s ease-out; transform-box: fill-box; transform-origin: center; }
 .sound-wave { animation: sound-wave 1s ease-out; transform-origin: center; }
 .pine-path { stroke-dasharray: 8 12; animation: path-flow 2s linear infinite; }
 @keyframes quiet-pulse { 50% { opacity: .55; } }
@@ -188,3 +189,14 @@ body.force-landscape #stage {
 @media (prefers-reduced-motion: reduce) {
   .leaf-stir, .quiet-pulse, .pine-path { animation-duration: 8s; }
 }
+
+.belt-art { cursor: grab; }
+.belt-art.is-dragging { cursor: grabbing; filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
+#graft-ring.graft-done { filter: drop-shadow(0 0 12px #e8cf92); }
+
+/* —— 四幕内景「剪贴纸」质感（第一、二章启用）—— */
+.scene-layer-midground .paper-cut { filter: saturate(.94) sepia(.10) contrast(1.05); }
+.scene-layer-midground .paper-cut > * { filter: drop-shadow(3px 5px 2.5px rgba(46,32,19,.34)) drop-shadow(0 0 1.5px rgba(46,32,19,.18)); }
+.paper-cut-overlay { pointer-events: none; }
+.stage-label { margin: 12px 0 4px; font-size: 15px; color: #5a4b3a; letter-spacing: .08em; }
+.paper-button.is-done { opacity: .55; }

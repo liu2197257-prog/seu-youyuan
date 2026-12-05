@@ -378,6 +378,12 @@ async function main() {
       await new Promise(r => setTimeout(r, 150));
       const opened = !document.getElementById('modal-backdrop').hidden;
       const dials = () => [...document.querySelectorAll('#modal-body .dial')];
+      // 第四档应为图形星 ☆（点三次到第四档，再转回圆形）
+      dials()[0].click(); dials()[0].click(); dials()[0].click();
+      await new Promise(r => setTimeout(r, 120));
+      const starSymbol = dials()[0].textContent;
+      dials()[0].click();
+      await new Promise(r => setTimeout(r, 80));
       // 先故意错一次
       document.getElementById('unlock-drawer').click();
       await new Promise(r => setTimeout(r, 80));
@@ -388,11 +394,12 @@ async function main() {
       for (let i = 0; i < 2; i++) { dials()[2].click(); await new Promise(r => setTimeout(r, 30)); }
       document.getElementById('unlock-drawer').click();
       await new Promise(r => setTimeout(r, 120));
-      return { opened, rejectedOnWrong, feedback, solved: PineGame.state.act.steps.drawerOpen === true,
+      return { opened, rejectedOnWrong, feedback, starSymbol, solved: PineGame.state.act.steps.drawerOpen === true,
         modalClosed: document.getElementById('modal-backdrop').hidden };
     })()`);
     record('UI 路径：三个图案转盘可操作并给出失败反馈', lockUI.opened && lockUI.rejectedOnWrong && !!lockUI.feedback, JSON.stringify(lockUI));
     record('UI 路径：正确图案顺序打开抽屉', lockUI.solved === true && lockUI.modalClosed === true, JSON.stringify(lockUI));
+    record('转盘第四档是图形星 ☆（不再是汉字「星」）', lockUI.starSymbol === '☆', JSON.stringify({ starSymbol: lockUI.starSymbol }));
 
     r = await act({ type: 'TAKE', item: 'drawingFragment2' });
     record('取得第二片图纸', r.changed);
@@ -419,9 +426,24 @@ async function main() {
         hasPattern: PineGame.state.inventory.includes('drawingPattern') };
     })()`);
     record('UI 路径：拖动碎片可吸附拼合出完整图样', dragUI.joined === true && dragUI.hasPattern === true, JSON.stringify(dragUI));
+    const leftover = await cdp.eval(`(() => { const svg = document.querySelector('#scene svg').innerHTML;
+      return { fragmentCard: /d7c8a6/.test(svg), dashedPage: /c7b893/.test(svg) }; })()`);
+    record('拼合后桌面不再残留碎图纸与虚线页', leftover.fragmentCard === false && leftover.dashedPage === false, JSON.stringify(leftover));
 
     r = await act({ type: 'PUZZLE', id: 'A2', value: { x: 160, y: 96, angle: 90 } });
     record('重复拼合被安全拒绝', r.rejected === true);
+    const draftTargets = await cdp.eval(`(async () => {
+      PineGame.onAction({ action: 'OPEN_DRAFT' });
+      await new Promise(r => setTimeout(r, 160));
+      const circles = [...document.querySelectorAll('#modal-body svg circle[r="18"]')]
+        .map(c => ({ cx: +c.getAttribute('cx'), cy: +c.getAttribute('cy') }));
+      document.getElementById('modal-close').click();
+      await new Promise(r => setTimeout(r, 120));
+      return { circles };
+    })()`);
+    const expectTargets = [[375.5, 45.7], [517.3, 220], [613.4, 373.6]];
+    const targetsOk = expectTargets.every(([ex, ey]) => draftTargets.circles.some(c => Math.abs(c.cx - ex) < 0.8 && Math.abs(c.cy - ey) < 0.8));
+    record('描图架目标落点只在「右倾 30°」重合', targetsOk, JSON.stringify(draftTargets));
     r = await act({ type: 'PUZZLE', id: 'A3', value: 0 });
     record('错误描图倾角被拒绝', r.rejected === true);
     r = await act({ type: 'PUZZLE', id: 'A3', value: 30 });
@@ -436,6 +458,16 @@ async function main() {
     record('拾取木槌', r.changed);
     r = await act({ type: 'USE', item: 'mallet', target: 'stand' });
     record('木槌装回支架', r.changed);
+    const strikeUI = await cdp.eval(`(async () => {
+      const plate = [...document.querySelectorAll('#scene [data-action="STRIKE"]')][0];
+      if (!plate) return { error: 'no strike hotspot' };
+      PineGame.onAction(Object.assign({}, plate.dataset));
+      await new Promise(r => setTimeout(r, 90));
+      const flashed = !!document.querySelector('#scene .note-dot.sound-wave');
+      const toastText = (document.getElementById('toast') || {}).textContent || '';
+      return { flashed, toastText };
+    })()`);
+    record('敲击会点亮圆点并提示开启声音', strikeUI.flashed === true && /声音还没开启/.test(strikeUI.toastText || ''), JSON.stringify(strikeUI));
     r = await act({ type: 'PUZZLE', id: 'A4', value: ['low', 'high', 'medium', 'high'] });
     record('错误音序被拒绝', r.rejected === true);
     r = await act({ type: 'PUZZLE', id: 'A4', value: ['low', 'high', 'medium', 'low'] });

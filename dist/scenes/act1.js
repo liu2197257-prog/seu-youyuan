@@ -1,4 +1,4 @@
-/* Act I (1933): map, mature pine, library, assembly hall and gym. Rendering only. */
+﻿/* Act I (1933): map, mature pine, library, assembly hall and gym. Rendering only. */
 (function (global) {
   'use strict';
   const scenes = global.PineScenes = global.PineScenes || {};
@@ -68,11 +68,12 @@
     const drawerOpen = flag(state, ['drawerOpen', 'libraryDrawerOpen', 'libraryLockSolved']);
     const solved = flag(state, ['librarySolved', 'libraryComplete', 'draftSolved', 'draftAligned', 'windowGearReady']) || carries(state, ['windowGear']);
     const gearGone = carries(state, ['windowGear']) || flag(state, ['windowGearTaken', 'windowGearCollected', 'windowGearInstalled']);
+    const joined = flag(state, ['joined', 'drawingJoined', 'blueprintJoined']);
     const book = `<g class="leaf-stir">
       <path d="M505 409Q552 365 626 397V465Q557 434 505 468Z" fill="#e5dbc3" stroke="${ink}" stroke-width="6"/>
       <path d="M626 397Q674 369 700 396L684 454Q655 443 626 465Z" fill="#d5c8ab" stroke="${ink}" stroke-width="6"/>
       <path d="M626 399V464M529 414Q565 393 602 407M529 431Q565 412 601 425M647 408l31-8M644 425l29-7" fill="none" stroke="#76664e" stroke-width="3"/>
-      ${bookOpen ? '<path d="M653 393l54 9-18 48-46-13Z" fill="#c7b893" stroke="#584735" stroke-width="3" stroke-dasharray="8 3"/>' : ''}
+      ${bookOpen && !joined ? '<path d="M653 393l54 9-18 48-46-13Z" fill="#c7b893" stroke="#584735" stroke-width="3" stroke-dasharray="8 3"/>' : ''}
     </g>`;
     const shelves = `<g stroke="${ink}" stroke-width="7">
       <path d="M65 120H430V414H65Z" fill="#82745d"/><path d="M82 153H413M82 356H413" fill="none"/>
@@ -105,13 +106,14 @@
     const window = `<g><path d="M850 65H1210V150H850Z" fill="#aaa893" stroke="${ink}" stroke-width="8"/>
       <path d="M970 65V150M1090 65V150M850 108H1210" stroke="${ink}" stroke-width="5"/>
       <path class="leaf-stir" d="M1135 68q-50 20-77 69m35-46q-33-5-42 18m70-32q22 16 17 42" fill="none" stroke="#615f50" stroke-width="8"/></g>`;
-    const firstFragment = bookOpen && !hasFirst ? `<g transform="translate(710 375)"><path d="M0 0l92 9-12 70-18-9-15 12-17-13-18 8L0 0Z" fill="#d7c8a6" stroke="${ink}" stroke-width="4"/><path d="M15 22h52M15 39h36" stroke="#79694f" stroke-width="3"/></g>` : '';
-    const secondFragment = drawerOpen && !hasSecond ? `<g transform="translate(716 510)"><path d="M0 8l80-8 12 62-17-9-16 11-14-13-18 9L0 8Z" fill="#d7c8a6" stroke="${ink}" stroke-width="4"/><path d="M18 24h48M25 40h45" stroke="#79694f" stroke-width="3"/></g>` : '';
+    const firstFragment = bookOpen && !hasFirst && !joined ? `<g transform="translate(710 375)"><path d="M0 0l92 9-12 70-18-9-15 12-17-13-18 8L0 0Z" fill="#d7c8a6" stroke="${ink}" stroke-width="4"/><path d="M15 22h52M15 39h36" stroke="#79694f" stroke-width="3"/></g>` : '';
+    const secondFragment = drawerOpen && !hasSecond && !joined ? `<g transform="translate(716 510)"><path d="M0 8l80-8 12 62-17-9-16 11-14-13-18 9L0 8Z" fill="#d7c8a6" stroke="${ink}" stroke-width="4"/><path d="M18 24h48M25 40h45" stroke="#79694f" stroke-width="3"/></g>` : '';
     const gear = solved && !gearGone ? PineArt.gear('window', { x: 1030, y: 535, scale: .72, era: 'act1' }) : '';
     const hands = solved ? `<g class="memory-figure" opacity=".42" fill="#6a5a48" stroke="${ink}" stroke-width="4">
       <path d="M884 414q32-31 63-9l37 29-18 27-42-25-47 10Z"/><path d="M1172 409q-35-26-61-2l-38 28 19 26 40-26 45 6Z"/>
       <path d="M940 408l28 20m-38-8 30 20m154-29-28 20m38-7-30 20" fill="none"/></g>` : '';
     return U.room('act1-library', state, {
+      paperCut: true,
       midground: window + shelves + loanCard + desk + book + firstFragment + secondFragment + rack + gear,
       interactable:
         U.hotspot('bookAcoustics', '查看《声学札记》的圆形书脊图案', 100, 175, 90, 140, 'SHOW_DOCUMENT', { id: 'bookAcoustics' }) +
@@ -137,7 +139,7 @@
     const gearGone = carries(state, ['soundGear']) || flag(state, ['soundGearTaken', 'soundGearCollected', 'soundGearInstalled']);
     const active = runtime && (runtime.playingNote || runtime.note) || state.playingNote || '';
     function plate(note, x, top, height, label) {
-      return `<g class="${note === 'mid' && !solved ? 'leaf-stir' : ''}">
+      return `<g class="plate-group${note === 'mid' && !solved ? ' leaf-stir' : ''}" data-note="${note}">
         <path d="M${x - 52} ${top}H${x + 52}V${top + height}H${x - 52}Z" fill="#8b8777" stroke="${ink}" stroke-width="7"/>
         <path d="M${x - 38} ${top + 16}H${x + 38}" stroke="#b9b09a" stroke-width="4"/>
         <circle class="note-dot${active === note ? ' active' : ''}" cx="${x}" cy="${top - 26}" r="10" fill="#80613c"/>
@@ -146,10 +148,10 @@
     const seats = `<g fill="#776a55" stroke="${ink}" stroke-width="5">
       ${[250, 405, 560, 715, 870, 1025].map(x => `<path d="M${x} 555h105v75H${x}Z"/><path d="M${x + 10} 630v45m85-45v45" fill="none"/>`).join('')}
     </g><path d="M200 535H1190" stroke="${ink}" stroke-width="8"/>`;
-    const record = `<g transform="translate(875 565)"><path d="M0 0H150V82H0Z" fill="#ddd0b2" stroke="${ink}" stroke-width="4"/>
+    const record = `<g transform="translate(875 565)"><path d="M0 0H150V92H0Z" fill="#ddd0b2" stroke="${ink}" stroke-width="4"/>
       <path d="M20 55v-15m25 15V20m25 35V35m25 20v-15" stroke="${ink}" stroke-width="8"/>
-      <text x="105" y="49" fill="${ink}" font-size="14" font-family="SimSun,serif">低高中低</text>
-      <path d="M18 67H132" stroke="#8c795a" stroke-width="2"/></g>`;
+      <path d="M18 67H132" stroke="#8c795a" stroke-width="2"/>
+      <text x="75" y="85" fill="${ink}" font-size="10" text-anchor="middle" font-family="SimSun,serif">按特定顺序依次敲击</text></g>`;
     const bell = `<g transform="translate(1090 568)"><path d="M15 55Q18 5 55 5T95 55Z" fill="#9b8357" stroke="${ink}" stroke-width="6"/><path d="M5 55H105M55 5V-5" stroke="${ink}" stroke-width="6"/><circle cx="55" cy="66" r="9" fill="#665139"/></g>`;
     const looseMallet = !malletGone ? `<g transform="translate(220 465) rotate(-18)"><path d="M0 0L85 35" stroke="#5d4932" stroke-width="13"/><path d="M-15-15L15-35 42-5 12 15Z" fill="#826c4d" stroke="${ink}" stroke-width="6"/></g>` : '';
     const stand = `<g transform="translate(405 355)"><path d="M0 110V25M-35 110H35M-25 25H25" fill="none" stroke="${ink}" stroke-width="9"/>
@@ -157,6 +159,7 @@
     </g>`;
     const gear = solved && !gearGone ? PineArt.gear('sound', { x: 680, y: 596, scale: .68, era: 'act1' }) : '';
     return U.room('act1-hall', state, {
+      paperCut: true,
       midground: `<path d="M135 85H1145V455H135Z" fill="#aaa18c" stroke="${ink}" stroke-width="9"/>
         <path d="M155 105H1125V430H155Z" fill="#c8bda4" stroke="${ink}" stroke-width="5"/>
         <path d="M150 90Q260 210 175 438H85V90ZM1130 90Q1020 210 1105 438H1195V90Z" fill="#695c4b" stroke="${ink}" stroke-width="7"/>
@@ -169,7 +172,7 @@
         U.hotspot('plateLow', '敲响低发声片', 535, 215, 140, 235, 'STRIKE', { note: 'low' }) +
         U.hotspot('plateMid', '敲响中发声片', 715, 255, 140, 195, 'STRIKE', { note: 'mid' }) +
         U.hotspot('plateHigh', '敲响高发片', 895, 290, 140, 160, 'STRIKE', { note: 'high' }) +
-        U.hotspot('rehearsalRecord', '查看最后排的排练记录', 860, 550, 180, 105, 'SHOW_DOCUMENT', { id: 'rehearsalRecord' }) +
+        U.hotspot('rehearsalRecord', '查看最后排的排练记录', 860, 550, 180, 115, 'SHOW_DOCUMENT', { id: 'rehearsalRecord' }) +
         U.hotspot('smallBell', '播放小铃的低高中低示范', 1060, 550, 140, 105, 'PLAY_NOTES') +
         (solved && !gearGone ? U.hotspot('soundGear', '取得声波纹齿轮', 600, 550, 160, 105, 'TAKE', { item: 'soundGear' }) : '') +
         backToMap(),
@@ -190,6 +193,7 @@
       window: windowInstalled, sound: soundInstalled, amber: amberInstalled, complete: carved
     });
     return U.room('act1-gym', state, {
+      paperCut: true,
       midground: `<path d="M65 105H1215V555H65Z" fill="#b7ad96" stroke="${ink}" stroke-width="9"/>
         <path d="M110 150H1170M110 150V95M350 150V95M590 150V95M830 150V95M1070 150V95" stroke="${ink}" stroke-width="6"/>
         <path d="M120 555H1160M640 555V700M260 610H1020" fill="none" stroke="#81745d" stroke-width="5"/>

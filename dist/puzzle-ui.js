@@ -28,7 +28,7 @@
   function hasItem(ids) { return ids.some(id => (ctx.state.inventory||[]).includes(id) || (ctx.state.gears||[]).includes(id)); }
   function openLibraryLock() {
     local.dials = local.dials || [0,0,0];
-    const symbols = ['○','△','□','星'], symbolIds = ['circle','triangle','square','star'];
+    const symbols = ['○','△','□','☆'], symbolIds = ['circle','triangle','square','star'];
     openView('抽屉 · 三个图案转盘', `<p class="puzzle-instruction">借阅卡的顺序：《声学札记》《窗格集》《机械图册》。对应书脊图案依次是圆、三角、方形。</p>
       <div class="control-row">${local.dials.map((v,i)=>`<button class="paper-button dial" data-index="${i}" style="font-size:28px;min-width:90px;min-height:80px">${symbols[v]}</button>`).join('')}</div>
       <div class="control-row"><button class="paper-button" id="unlock-drawer">打开抽屉</button></div><p id="puzzle-status" class="puzzle-status"></p>`, 'A1');
@@ -55,17 +55,23 @@
   function openDraft() {
     local.draftAngle = local.draftAngle || 0;
     const angles=[-30,0,30];
-    openView('描图架 · 三档倾斜', `<p class="puzzle-instruction">装上完整图样，切换倾斜角度，让三个圆形标记同时重合。</p>
+    // 目标圈 = 图样圈绕 (500,210) 旋转 +30° 后的位置：只有「右倾」时才重合
+    const targets=[[375.5,45.7],[517.3,220],[613.4,373.6]];
+    const marks=targets.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="18"/>`).join('');
+    const guide=targets.map(([x,y])=>`${x},${y}`).join(' ');
+    openView('描图架 · 三档倾斜', `<p class="puzzle-instruction">切换倾斜角度，让图样上的三个圈与「窗格投影落点」重合。</p>
       <svg class="puzzle-svg" viewBox="0 0 1000 430"><rect width="1000" height="430" fill="#c7bda5"/>
         <g transform="translate(500 210) rotate(${local.draftAngle})"><rect x="-300" y="-140" width="600" height="280" fill="#ded2b2" stroke="#554633" stroke-width="7"/>
         <path d="M-240 80H190V-80H-240ZM-20-80V80M-240 0H190" fill="none" stroke="#756444" stroke-width="5"/>
-        <g fill="none" stroke="#806a43" stroke-width="4"><circle cx="-190" cy="-80" r="14"/><circle cx="20" cy="0" r="14"/><circle cx="180" cy="85" r="14"/></g></g>
-        <g fill="none" stroke="#4e4535" stroke-width="4"><circle cx="310" cy="130" r="18"/><circle cx="520" cy="210" r="18"/><circle cx="680" cy="295" r="18"/></g></svg>
-      <div class="control-row">${angles.map(a=>`<button class="paper-button draft-angle ${a===local.draftAngle?'selected':''}" data-angle="${a}">${a<0?'左倾':a>0?'右倾':'水平'}</button>`).join('')}</div><p id="puzzle-status" class="puzzle-status"></p>`, 'A3');
+        <g fill="none" stroke="#8a6f42" stroke-width="5"><circle cx="-190" cy="-80" r="14"/><circle cx="20" cy="0" r="14"/><circle cx="180" cy="85" r="14"/></g></g>
+        <polygon points="${guide}" fill="none" stroke="#7d6a4b" stroke-width="2" stroke-dasharray="7 7" opacity=".5"/>
+        <g fill="none" stroke="#3f3628" stroke-width="4">${marks}</g>
+        <text x="500" y="406" text-anchor="middle" font-size="17" fill="#5b4c38" font-family="SimSun,serif">深色圈＝固定的窗格投影落点</text></svg>
+      <div class="control-row">${angles.map(a=>`<button class="paper-button draft-angle ${a===local.draftAngle?'selected':''}" data-angle="${a}">${a<0?'左倾':a>0?'右倾':'水平'}</button>`).join('')}</div><p id="puzzle-status" class="puzzle-status">${local.draftAngle===30?'三处落点已经重合。':'切换倾斜角度，让三个圈同时落到固定落点上。'}</p>`, 'A3');
     bind('.draft-angle','click',el=>{
       local.draftAngle=Number(el.dataset.angle); openDraft();
       if(local.draftAngle===30){const result=send({type:'PUZZLE',id:'A3',value:30});if(accepted(result)){PineRenderer.closeModal(true);toast('三处标记重合，桌面恢复了阳光。');}}
-      else status('投影仍有偏移。',true);
+      else status('投影偏移很大。',true);
     });
   }
   function openBlade() {
@@ -75,23 +81,79 @@
     bind('#assemble-blade','click',()=>{const r=send({type:'COMBINE',items:['leafFrame','leafFilm'],result:'indicatorLeaf'});if(accepted(r))openBlade();else status('还缺能固定转轴的材料。',true);});
     bind('#install-blade','click',()=>{const r=send({type:'USE',item:'indicatorLeaf',target:'modelSocket'});if(accepted(r)){PineRenderer.closeModal(true);toast('叶片装上了。学生影像抬起了头。');}else status('这个位置装不上。',true);});
   }
+  const TRANSMISSION_BELTS = [
+    { id: 'left-mid', label: '左 → 中', home: [200, 322] },
+    { id: 'mid-right', label: '中 → 右', home: [500, 322] },
+    { id: 'left-right', label: '左 → 右（直连）', home: [800, 322] }
+  ];
+  const TRANSMISSION_SLOTS = [
+    { id: 'slot-left-mid', x: 375, y: 150, want: 'left-mid', x1: 330, x2: 420 },
+    { id: 'slot-mid-right', x: 625, y: 150, want: 'mid-right', x1: 580, x2: 670 }
+  ];
+  function beltMarkup(belt, placed) {
+    const [x, y] = belt.home;
+    const drag = placed ? '' : ` data-drag="belt" data-belt="${belt.id}"`;
+    const cls = 'belt-art' + (placed ? ' belt-planted' : ' belt-in-rack') + (belt.id === 'left-right' ? ' belt-decoy' : '');
+    return `<g class="${cls}"${drag} transform="translate(${x} ${y})">
+      <path d="M-42-12H42M-42 12H42" fill="none" stroke="#8b6f45" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="-42" cy="0" r="10" fill="#a98d5c" stroke="#4a3b26" stroke-width="3"/>
+      <circle cx="42" cy="0" r="10" fill="#a98d5c" stroke="#4a3b26" stroke-width="3"/>
+      <text x="0" y="36" text-anchor="middle" font-size="14" fill="#4a3b26" font-family="SimSun,serif">${belt.label}</text></g>`;
+  }
+  function plantedBeltMarkup(slot) {
+    const y = slot.y;
+    return `<g class="belt-planted">
+      <path d="M${slot.x1} ${y - 22}H${slot.x2}M${slot.x1} ${y + 22}H${slot.x2}" fill="none" stroke="#8b6f45" stroke-width="10" stroke-linecap="round"/>
+      <path d="M${slot.x1} ${y - 22}V${y + 22}M${slot.x2} ${y - 22}V${y + 22}" fill="none" stroke="#a98d5c" stroke-width="8" stroke-linecap="round"/></g>`;
+  }
   function openTransmission() {
-    local.transmission = local.transmission || [0,0,0];
-    const labels=['左→中','左→右','中→右'];
-    openView('传动调整', `<p class="puzzle-instruction">实验记录：低片由左轮驱动，高片由右轮驱动，中片最后接入。让动力按“左 → 右 → 中”通过。</p>
-      <svg viewBox="0 0 1000 360" width="100%" height="310"><g fill="#8b8068" stroke="#493d2e" stroke-width="7">${[250,500,750].map((x,i)=>`<circle cx="${x}" cy="170" r="90"/><circle cx="${x}" cy="170" r="25" fill="#4e4638"/><text x="${x}" y="185" text-anchor="middle" font-size="30">${['低','高','中'][i]}</text>`).join('')}</g><path d="M250 170L${local.transmission[0]===1?750:500} 170M500 170L${local.transmission[1]===2?750:250} 170" stroke="#a18a58" stroke-width="12"/></svg>
-      <div class="control-row">${local.transmission.map((v,i)=>`<button class="paper-button transmission" data-index="${i}">${['低片连接','高片连接','中片连接'][i]}：${labels[v]}</button>`).join('')}<button class="paper-button" id="play-memory">重现四个音</button><button class="paper-button" id="test-transmission">试运行</button></div><p id="puzzle-status" class="puzzle-status">音序：低 — 高 — 中 — 低</p>`, 'B2');
-    bind('.transmission','click',el=>{const i=Number(el.dataset.index);local.transmission[i]=(local.transmission[i]+1)%3;openTransmission();});
+    local.beltPlaced = local.beltPlaced || {};
+    const installed = Object.keys(local.beltPlaced).length;
+    const slotMarkup = TRANSMISSION_SLOTS.map(slot => local.beltPlaced[slot.id] ? plantedBeltMarkup(slot) :
+      `<rect x="${slot.x1}" y="${slot.y - 60}" width="${slot.x2 - slot.x1}" height="120" rx="12" fill="none" stroke="#7d6a4b" stroke-width="3" stroke-dasharray="7 7" opacity=".55"/>`).join('');
+    const rack = TRANSMISSION_BELTS.filter(b => !Object.values(local.beltPlaced).includes(b.id)).map(b => beltMarkup(b, false)).join('');
+    const statusText = installed === 0 ? '拖动皮带，把左轮经中轮接到右轮。' : installed === 1 ? '已接上 1/2 根，还差一根。' : '动力接通了。';
+    openView('传动调整', `<p class="puzzle-instruction">实验记录：低片由左轮驱动、高片由中轮驱动、中片由右轮驱动。动力要从左轮经中轮传到右轮。</p>
+      <svg viewBox="0 0 1000 400" width="100%" height="360"><rect width="1000" height="400" fill="#c9bfa7"/>
+        <g fill="#8b8068" stroke="#493d2e" stroke-width="7">
+          <circle cx="250" cy="150" r="80"/><circle cx="500" cy="150" r="80"/><circle cx="750" cy="150" r="80"/>
+          <circle cx="250" cy="150" r="22" fill="#4e4638"/><circle cx="500" cy="150" r="22" fill="#4e4638"/><circle cx="750" cy="150" r="22" fill="#4e4638"/>
+        </g>
+        <g fill="#3f3428" font-family="SimSun,serif" font-size="22" text-anchor="middle">
+          <text x="250" y="272">低片</text><text x="500" y="272">高片</text><text x="750" y="272">中片</text>
+        </g>
+        ${slotMarkup}
+        <path d="M120 150H170" stroke="#3f5f45" stroke-width="8" stroke-linecap="round"/><path d="M170 136V164" stroke="#3f5f45" stroke-width="8" stroke-linecap="round"/>
+        <text x="120" y="122" fill="#3f5f45" font-size="15" font-family="SimSun,serif">动力</text>
+        ${rack}</svg>
+      <div class="control-row"><button class="paper-button" id="play-memory">重现四个音</button></div>
+      <p id="puzzle-status" class="puzzle-status">${statusText}</p>`, 'B2');
     bind('#play-memory','click',()=>ctx.visualFourNotes());
-    bind('#test-transmission','click',()=>{const correct=local.transmission[0]===1&&local.transmission[1]===2&&local.transmission[2]===0;const value=correct?{links:['input-middle','middle-output'],notes:['low','high','medium','low']}:{links:['wrong'],notes:['low','high','medium','low']};const r=send({type:'PUZZLE',id:'B2',value});if(accepted(r)){local.transmission=null;PineRenderer.closeModal(true);ctx.visualFourNotes();toast('几次停顿后，模型第一次发出了完整的声音。');}else status('声音仍停在同一处，有一根连接不对。',true);});
+  }
+  function finishTransmission() {
+    const r=send({type:'PUZZLE',id:'B2',value:{links:['input-middle','middle-output'],notes:['low','high','medium','low']}});
+    if(accepted(r)){local.beltPlaced=null;PineRenderer.closeModal(true);ctx.visualFourNotes();toast('几次停顿后，模型第一次发出了完整的声音。');}
+    else status('连接对了，但动力仍停在同一处，先听听四音记忆。',true);
   }
   function openConvergence() {
     local.views = local.views || new Set(); local.clues = local.clues || new Set();
-    const ready=local.views.has('leave')&&local.views.has('return')&&local.clues.has('note')&&local.clues.has('patch');
-    openView('五五楼 · 时间片段', `<div class="control-row"><button class="paper-button memory-view" data-id="leave">离校的脚步</button><button class="paper-button memory-view" data-id="return">归来的脚步 · 多年后</button></div>
-      <div class="document-paper" id="memory-description">门旁留着两段脚步。第二段属于<strong>多年后</strong>。</div>
-      <div class="control-row"><button class="paper-button secondary clue" data-id="note">离校字条</button><button class="paper-button secondary clue" data-id="patch">修补痕迹</button><button class="paper-button" id="combine-clues" ${ready?'':'disabled'}>放在一起看</button></div>`, 'B3');
-    bind('.memory-view','click',el=>{local.views.add(el.dataset.id);$('memory-description').innerHTML=el.dataset.id==='leave'?'年轻学生提着行李经过，脚步很快，没有停下。':'<strong>多年后</strong><br>脚步慢了下来。门前站着归来的学生，门内已经空了。';openConvergence();});
+    const items=[['leave','离校的脚步','memory-view'],['return','归来的脚步 · 多年后','memory-view'],
+      ['note','离校字条','secondary clue'],['patch','修补痕迹','secondary clue']];
+    const isDone=key=>local.views.has(key)||local.clues.has(key);
+    const count=items.filter(([key])=>isDone(key)).length;
+    const missing=items.filter(([key])=>!isDone(key)).map(([,label])=>label);
+    const ready=count===items.length;
+    const btn=(key,label,cls)=>`<button class="paper-button ${cls}${isDone(key)?' is-done':''}" data-id="${key}">${label}${isDone(key)?' ✓':''}</button>`;
+    const memoryText = local.lastMemory==='return'
+      ? '<strong>多年后</strong><br>脚步慢了下来。门前站着归来的学生，门内已经空了。'
+      : local.lastMemory==='leave'
+        ? '年轻学生提着行李经过，脚步很快，没有停下。'
+        : '门旁留着两段脚步。第二段属于<strong>多年后</strong>。';
+    openView('五五楼 · 时间片段', `<div class="control-row">${btn('leave','离校的脚步','memory-view')}${btn('return','归来的脚步 · 多年后','memory-view')}</div>
+      <div class="document-paper" id="memory-description">${memoryText}</div>
+      <div class="control-row">${btn('note','离校字条','secondary clue')}${btn('patch','修补痕迹','secondary clue')}<button class="paper-button" id="combine-clues" ${ready?'':'disabled'}>放在一起看</button></div>
+      <p class="puzzle-status" id="converge-progress">已看 ${count}/4${missing.length?' · 还差：'+missing.join('、'):' · 可以放在一起看了'}</p>`, 'B3');
+    bind('.memory-view','click',el=>{local.views.add(el.dataset.id);local.lastMemory=el.dataset.id;openConvergence();});
     bind('.clue','click',el=>{local.clues.add(el.dataset.id);openConvergence();});
     bind('#combine-clues','click',()=>{const r=send({type:'PUZZLE',id:'B3',value:{note:'departureNote',trace:'repairTrace'}});if(accepted(r)){local={};PineRenderer.closeModal(true);toast('归来者手里，一直攥着一枚准备交给老师的零件。',3600);}});
   }
@@ -102,13 +164,35 @@
     const slots={windowGear:'windowSlot',soundGear:'soundSlot',indicatorGear:'indicatorSlot',transmissionGear:'transmissionSlot',nestedWindowGear:'nestedWindowSlot',signatureGear:'signatureSlot'};
     const repaired=chapter!=='act2'||PineSceneUtil.flag(ctx.state,['deviceRepaired','b55DeviceRepaired']);
     const memories=chapter!=='act3'||PineSceneUtil.flag(ctx.state,['memoriesAligned','rootMemoriesAligned']);
-    openView(chapter==='act3'?'树根刻轮装置':'刻轮装置', `<p class="puzzle-instruction">${chapter==='act2'?'先修复卡住的传动连接。':chapter==='act3'?'先把旧窗影与名册对入两个槽位。':'两个空位分别刻着窗格纹与声波纹。'}</p>
-      <svg viewBox="0 0 1000 330" width="100%" height="280"><rect x="70" y="60" width="860" height="220" rx="25" fill="#817259" stroke="#3d3227" stroke-width="8"/>
-      ${[330,670].map((x,i)=>`<g>${PineArt.gear(ids[i],{x,y:165,scale:1.1,installed:installed.includes(ids[i])})}<text x="${x}" y="275" text-anchor="middle" font-size="20">${labels[ids[i]]}<br>${installed.includes(ids[i])?'已装入':'空槽'}</text></g>`).join('')}
-      <circle cx="500" cy="165" r="52" fill="#4d4233" stroke="#a58b58" stroke-width="5"/><path d="M500 165L860 65" stroke="#41362a" stroke-width="14"/></svg>
-      ${chapter==='act2'&&!repaired?'<div class="control-row"><button class="paper-button repair-link" data-value="0">接左轴</button><button class="paper-button repair-link" data-value="1">接中轴</button><button class="paper-button repair-link" data-value="2">接右轴</button></div>':''}
-      ${chapter==='act3'&&!memories?'<div class="control-row"><button class="paper-button align-memory" data-memory="oldWindowShadow">旋转旧窗影至 30°</button><button class="paper-button align-memory" data-memory="roster1959">旋转名册至 330°</button></div>':''}
-      <div class="control-row">${ids.map(id=>`<button class="paper-button install-gear" data-gear="${id}" ${installed.includes(id)||!hasItem([id])?'disabled':''}>装入${labels[id]}</button>`).join('')}<button class="paper-button" id="seat-amber">嵌入年轮珀</button><button class="paper-button" id="turn-device">转动手柄</button></div><p id="puzzle-status" class="puzzle-status"></p>`, 'DEVICE');
+    const gearNode=(x,i)=>{
+      const id=ids[i], on=installed.includes(id);
+      return `<g><rect x="${x-64}" y="112" width="128" height="128" rx="14" fill="#6c5d47" stroke="#3d3227" stroke-width="5"/>
+        ${PineArt.gear(id,{x,y:176,scale:.8,installed:on})}
+        <text x="${x}" y="272" text-anchor="middle" font-size="18" fill="#efe4c8" font-family="SimSun,serif">${labels[id]}</text>
+        <text x="${x}" y="296" text-anchor="middle" font-size="16" fill="${on?'#cfe0c2':'#c9b997'}" font-family="SimSun,serif">${on?'已装入':'空槽'}</text></g>`;
+    };
+    const breakHint = chapter==='act2' && !repaired
+      ? `<g class="device-break">
+          <path d="M470 132L486 168L470 204M530 132L514 168L530 204" fill="none" stroke="#c14c31" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="500" cy="180" r="56" fill="none" stroke="#c14c31" stroke-width="4" stroke-dasharray="6 6"/>
+          <text x="500" y="104" text-anchor="middle" font-size="16" fill="#f0c9bd" font-family="SimSun,serif">中间轴断开</text></g>`
+      : `<g class="device-ok"><circle cx="500" cy="180" r="46" fill="none" stroke="#d8c084" stroke-width="5"/><circle cx="500" cy="180" r="12" fill="#2f281f"/></g>`;
+    openView(chapter==='act3'?'树根刻轮装置':'刻轮装置', `<p class="puzzle-instruction">${chapter==='act2'?'先修复卡住的传动连接：图上的断口就是没接上的那根轴。':chapter==='act3'?'先把旧窗影与名册对入两个槽位。':'两个空位分别刻着窗格纹与声波纹。'}</p>
+      <svg viewBox="0 0 1000 330" width="100%" height="220">
+        <rect x="60" y="70" width="880" height="250" rx="22" fill="#817259" stroke="#3d3227" stroke-width="8"/>
+        <path d="M300 176H700" stroke="#5a4a36" stroke-width="10"/>
+        ${gearNode(300,0)}${gearNode(700,1)}
+        <circle cx="500" cy="180" r="42" fill="#4d4233" stroke="#a58b58" stroke-width="5"/>
+        ${chapter==='act2'?'':`<circle cx="500" cy="180" r="14" fill="#2f281f"/>`}
+        ${breakHint}
+      </svg>
+      ${chapter==='act2'&&!repaired?`<p class="stage-label">① 修复传动</p><div class="control-row"><button class="paper-button repair-link" data-value="0">接左轴</button><button class="paper-button repair-link" data-value="1">接中轴</button><button class="paper-button repair-link" data-value="2">接右轴</button></div>`:''}
+      ${chapter==='act3'&&!memories?`<p class="stage-label">① 对入记忆</p><div class="control-row"><button class="paper-button align-memory" data-memory="oldWindowShadow">旋转旧窗影至 30°</button><button class="paper-button align-memory" data-memory="roster1959">旋转名册至 330°</button></div>`:''}
+      <p class="stage-label">② 装入齿轮</p>
+      <div class="control-row">${ids.map(id=>`<button class="paper-button install-gear" data-gear="${id}" ${installed.includes(id)||!hasItem([id])||(chapter==='act2'&&!repaired)?'disabled':''}>装入${labels[id]}</button>`).join('')}</div>
+      <p class="stage-label">③ 嵌入年轮珀 · 转动手柄</p>
+      <div class="control-row"><button class="paper-button" id="seat-amber">嵌入年轮珀</button><button class="paper-button" id="turn-device">转动手柄</button></div>
+      <p id="puzzle-status" class="puzzle-status">${chapter==='act2'&&!repaired?'传动还没接上，齿轮先装不进去。':''}</p>`, 'DEVICE');
     bind('.repair-link','click',el=>{const r=send({type:'PUZZLE',id:'B4_REPAIR',value:Number(el.dataset.value)===1?'aligned':'misaligned'});if(accepted(r))openDevice();else status('装置卡住了，这个轴仍错位。',true);});
     bind('.align-memory','click',el=>{const memory=el.dataset.memory,slot=memory==='oldWindowShadow'?'nestedWindowSlot':'signatureSlot';const r=send({type:'PUZZLE',id:'C3_MEMORY',value:{memory,slot}});if(accepted(r))openDevice();else status('记忆尚未对齐，齿轮无法咬合。',true);});
     bind('.install-gear','click',el=>{const gear=el.dataset.gear,r=send({type:'USE',item:gear,target:slots[gear]});if(accepted(r))openDevice();else status('这个槽位与齿轮纹样不对应。',true);});
@@ -158,19 +242,35 @@
   function openGraft(data) {
     const act=data.act||ctx.state.chapter; local.graftAngle=local.graftAngle||0; local.graftAct=act;
     const target={prologue:40,act1:90,act2:220,act3:320}[act];
-    openView('年轮接合', `<p class="puzzle-instruction">只旋转新刻的那一圈。树干的亮痕指向 ${target}°，接近时会自然吸附。</p>
+    const diff=angleDiff(local.graftAngle,target);
+    const solved=diff<=8;
+    const polar=(deg,r)=>[520+Math.sin(deg*Math.PI/180)*r, 280-Math.cos(deg*Math.PI/180)*r];
+    const arc=(from,to,r1,r2)=>{const [x1,y1]=polar(from,r1),[x2,y2]=polar(to,r1),[x3,y3]=polar(to,r2),[x4,y4]=polar(from,r2);
+      return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r1} ${r1} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}L${x3.toFixed(1)} ${y3.toFixed(1)}A${r2} ${r2} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)}Z`;};
+    const statusText = solved ? '接合完成' : `还差 ${diff}°`;
+    openView('年轮接合', `<p class="puzzle-instruction">只旋转新刻的那一圈。外圈的金色刻线就是目标，转到 ${target}° 附近会自动吸附。</p>
       <svg class="puzzle-svg" viewBox="0 0 1000 540"><rect width="1000" height="540" fill="#302f26"/>
         <path d="M470 540Q420 350 480 0H580Q530 250 590 540Z" fill="#594a36" stroke="#241f19" stroke-width="10"/><path d="M520 450Q470 300 535 90" fill="none" stroke="#211d17" stroke-width="14"/>
-        <g transform="translate(520 280) rotate(${target})" opacity=".65"><path d="M0-130V-90M0 90V130M-130 0H-90M90 0H130" stroke="#b39a61" stroke-width="8"/></g>
-        <g id="graft-ring" data-drag="graft" class="draggable" transform="translate(520 280)"><circle r="115" fill="#6d5335" stroke="#9d814f" stroke-width="6"/><g class="ring-turn" transform="rotate(${local.graftAngle})"><circle r="88" fill="none" stroke="#c0a064" stroke-width="5" stroke-dasharray="130 20"/><path d="M0-88V-55" stroke="#d0b476" stroke-width="9"/></g><circle r="58" fill="none" stroke="#9d814f" stroke-width="4"/><circle r="29" fill="#302920"/></g></svg>
-      <div class="control-row"><button class="paper-button rotate-graft" data-delta="-90">−90°</button><button class="paper-button rotate-graft" data-delta="-10">−10°</button><span>${local.graftAngle}°</span><button class="paper-button rotate-graft" data-delta="10">＋10°</button><button class="paper-button rotate-graft" data-delta="90">＋90°</button></div><p id="puzzle-status" class="puzzle-status">也可以直接拖动圆环。</p>`, 'GRAFT');
+        <path d="${arc(target-8,target+8,126,112)}" fill="#e6c884" opacity=".30"/>
+        <g transform="translate(520 280) rotate(${target})"><path d="M0-132V-88M0 88V132M-132 0H-88M88 0H132" stroke="#e6c884" stroke-width="10" stroke-linecap="round"/></g>
+        <g id="graft-ring" data-drag="graft" class="draggable${solved ? ' graft-done' : ''}" transform="translate(520 280)"><circle r="115" fill="#6d5335" stroke="#9d814f" stroke-width="6"/><g class="ring-turn" transform="rotate(${local.graftAngle})"><circle r="88" fill="none" stroke="#c0a064" stroke-width="5" stroke-dasharray="130 20"/><path d="M0-88V-55" stroke="#d0b476" stroke-width="9"/></g><circle r="58" fill="none" stroke="#9d814f" stroke-width="4"/><circle r="29" fill="#302920"/></g></svg>
+      <div class="control-row"><button class="paper-button rotate-graft" data-delta="-90" ${solved?'disabled':''}>−90°</button><button class="paper-button rotate-graft" data-delta="-10" ${solved?'disabled':''}>−10°</button><span>${local.graftAngle}°</span><button class="paper-button rotate-graft" data-delta="10" ${solved?'disabled':''}>＋10°</button><button class="paper-button rotate-graft" data-delta="90" ${solved?'disabled':''}>＋90°</button></div><p id="puzzle-status" class="puzzle-status">${statusText}</p>`, 'GRAFT');
     bind('.rotate-graft','click',el=>{local.graftAngle=(local.graftAngle+Number(el.dataset.delta)+360)%360;openGraft({act});checkGraft(act,target);});
+    if(solved && !local.graftSolved) { local.graftSolved=true; setTimeout(()=>finishGraft(act,target), 800); }
+  }
+  function finishGraft(act,target) {
+    PineRenderer.closeModal(true);
+    const r=send({type:'GRAFT',act,angle:local.graftAngle,value:local.graftAngle});
+    if(accepted(r)){local.graftAngle=0;local.graftSolved=false;PineAudio.play('graft');}else{local.graftSolved=false;toast('纹路还没有吸附。');}
   }
   function checkGraft(act,target) {
     if(angleDiff(local.graftAngle,target)>8)return;
-    PineRenderer.closeModal(true);
-    const r=send({type:'GRAFT',act,angle:local.graftAngle,value:local.graftAngle});
-    if(accepted(r)){local.graftAngle=0;PineAudio.play('graft');}else toast('纹路还没有吸附。');
+    if(local.graftSolved)return;
+    local.graftSolved=true;
+    const ring=document.querySelector('#graft-ring'); if(ring)ring.classList.add('graft-done');
+    const st=document.querySelector('#puzzle-status'); if(st)st.textContent='接合完成';
+    document.querySelectorAll('.rotate-graft').forEach(b=>b.disabled=true);
+    setTimeout(()=>finishGraft(act,target), 800);
   }
   function openEvidence(data) {
     const id=data.id;
@@ -224,6 +324,22 @@
       if(data.phase==='end'){
         const targets={prologue:40,act1:90,act2:220,act3:320};
         checkGraft(local.graftAct,targets[local.graftAct]);
+      }
+    } else if(data.id==='belt'&&active==='B2'){
+      const el=data.target;if(!el)return;
+      const beltId=el.dataset.belt;const belt=TRANSMISSION_BELTS.find(b=>b.id===beltId);if(!belt)return;
+      if(data.phase==='move'){el.classList.add('is-dragging');el.setAttribute('transform',`translate(${belt.home[0]+data.dx} ${belt.home[1]+data.dy})`);return;}
+      if(data.phase==='cancel'){el.classList.remove('is-dragging');el.setAttribute('transform',`translate(${belt.home[0]} ${belt.home[1]})`);return;}
+      const slot=TRANSMISSION_SLOTS.find(s=>Math.hypot(data.x-s.x,data.y-s.y)<120);
+      if(slot&&slot.want===beltId&&!local.beltPlaced[slot.id]){
+        local.beltPlaced[slot.id]=beltId;
+        openTransmission();
+        if(Object.keys(local.beltPlaced).length===TRANSMISSION_SLOTS.length){setTimeout(()=>finishTransmission(),420);}
+      } else {
+        el.classList.remove('is-dragging');
+        el.setAttribute('transform',`translate(${belt.home[0]} ${belt.home[1]})`);
+        if(slot&&beltId==='left-right')status('这条皮带绕过了中轮，动力必须先经过中间那枚轮。',true);
+        else if(slot)status('这条皮带接的不是这个缺口。',true);
       }
     } else if(data.id==='plaque'&&active==='D3'){
       local.plaque.x=280+data.dx;local.plaque.y=390+data.dy;

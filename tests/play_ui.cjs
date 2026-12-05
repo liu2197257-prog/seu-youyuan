@@ -233,7 +233,7 @@ function check(name, ok, detail) {
     r = await click('对齐幼苗脚边的印记');
     check('点印记打开接合盘', await ev('__ui.modalOpen()'), r);
     for (let i = 0; i < 4; i++) await clickButton('＋10°');
-    await sleep(500); await idle();
+    await sleep(1300); await idle();
     s = await snap();
     check('第一次接合 → 1933', s.era === '1933' && s.scene === 'act1_tree', s);
     check('序章接合角度为 40°', true);
@@ -312,7 +312,7 @@ function check(name, ok, detail) {
     check('装声波纹', (await clickButton('装入声波纹')).ok, await ev('__ui.buttons()'));
     check('嵌入年轮珀', (await clickButton('嵌入年轮珀')).ok, await ev('__ui.buttons()'));
     check('转动手柄', (await clickButton('转动手柄')).ok, await ev('__ui.buttons()'));
-    await sleep(600); await idle();
+    await sleep(1300); await idle();
     s = await snap();
     check('刻入第一圈', s.rings === 1, { rings: s.rings, buttons: await ev('__ui.buttons()') });
     if (await ev('__ui.modalOpen()')) await closeModal();
@@ -324,7 +324,7 @@ function check(name, ok, detail) {
     r = await click('把年轮珀放入树干裂口');
     await rotateGraftTo(90);
     check('打开接合盘', true);
-    await sleep(600); await idle();
+    await sleep(1300); await idle();
     s = await snap();
     check('第一圈接合 → 1959', s.era === '1959' && s.grafted === 1, s);
 
@@ -348,14 +348,18 @@ function check(name, ok, detail) {
     await enterBuilding(1000, 205, 'act2_power', '动力楼');
     r = await click('调整传动连接');
     check('打开传动调整', await ev('__ui.modalOpen()'), r);
-    const pressLink = async prefix => ev(`(()=>{const b=[...document.querySelectorAll('#modal-body button')].find(b=>b.textContent.trim().startsWith(${JSON.stringify(prefix)})); if(!b) return {ok:false, buttons:[...document.querySelectorAll('#modal-body button')].map(x=>x.textContent.trim())}; b.click(); return {ok:true};})()`);
-    await pressLink('低片连接'); await sleep(120);
-    await pressLink('高片连接'); await sleep(120);
-    await pressLink('高片连接'); await sleep(120);
-    const testRun = await clickButton('试运行');
-    await sleep(450); await idle();
+    // 干扰皮带（左→右直连）应弹回并给出原因
+    const decoyR = await ev(`__ui.drag('[data-belt="left-right"]',-425,-182)`);
+    await sleep(300);
+    const decoyStatus = await ev('__ui.status()');
+    check('直连皮带被拒绝并提示原因', (await snap()).act.completed.power !== true && /绕过了?中轮/.test(decoyStatus || ''), { decoyR, decoyStatus });
+    // 正确接法：左→中、中→右
+    const belt1 = await ev(`__ui.drag('[data-belt="left-mid"]',175,-182)`);
+    await sleep(300);
+    const belt2 = await ev(`__ui.drag('[data-belt="mid-right"]',125,-182)`);
+    await sleep(900); await idle();
     s = await snap();
-    check('动力楼完成', s.act.completed.power === true, { testRun, act: s.act, status: await ev('__ui.status()') });
+    check('动力楼完成', s.act.completed.power === true, { belt1, belt2, act: s.act, status: await ev('__ui.status()') });
     if (await ev('__ui.modalOpen()')) await closeModal();
     r = await click('取下传动三轮纹齿轮');
     check('取得传动三轮纹齿轮', (await snap()).inv.includes('transmissionGear'), { r, inv: (await snap()).inv });
@@ -393,7 +397,7 @@ function check(name, ok, detail) {
     check('装传动三轮纹', (await clickButton('装入传动三轮纹')).ok, await ev('__ui.buttons()'));
     check('嵌入年轮珀', (await clickButton('嵌入年轮珀')).ok, await ev('__ui.buttons()'));
     check('转动手柄', (await clickButton('转动手柄')).ok, await ev('__ui.buttons()'));
-    await sleep(600); await idle();
+    await sleep(1300); await idle();
     s = await snap();
     check('刻入第二圈', s.rings === 2, { rings: s.rings, buttons: await ev('__ui.buttons()') });
     if (await ev('__ui.modalOpen()')) await closeModal();
@@ -407,7 +411,7 @@ function check(name, ok, detail) {
 
 
     
-    await sleep(600); await idle();
+    await sleep(1300); await idle();
     s = await snap();
     check('第二圈接合 → 1988', s.era === '1988' && s.grafted === 2, s);
 
@@ -459,7 +463,7 @@ function check(name, ok, detail) {
     check('装签名刻痕纹齿轮', (await clickButton('装入签名刻痕纹')).ok, await ev('__ui.buttons()'));
     check('嵌入年轮珀', (await clickButton('嵌入年轮珀')).ok, await ev('__ui.buttons()'));
     check('转动手柄', (await clickButton('转动手柄')).ok, await ev('__ui.buttons()'));
-    await sleep(600); await idle();
+    await sleep(1300); await idle();
     s = await snap();
     check('刻入第三圈', s.rings === 3, { rings: s.rings, buttons: await ev('__ui.buttons()') });
     if (await ev('__ui.modalOpen()')) await closeModal();
@@ -470,7 +474,7 @@ function check(name, ok, detail) {
 
 
     
-    await sleep(700); await idle();
+    await sleep(1300); await idle();
     s = await snap();
     check('第三圈接合 → 2002', s.era === '2002' && s.grafted === 3, s);
 

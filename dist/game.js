@@ -208,6 +208,15 @@
     }
     requestAnimationFrame(frame);
   }
+  function flashNote(note) {
+    const plate = document.querySelector(`#scene .plate-group[data-note="${note}"]`);
+    if (!plate) return;
+    const dot = plate.querySelector('.note-dot');
+    if (!dot) return;
+    dot.classList.add('active');
+    dot.classList.remove('sound-wave'); void dot.getBoundingClientRect(); dot.classList.add('sound-wave');
+    setTimeout(() => { dot.classList.remove('sound-wave'); dot.classList.remove('active'); }, 1050);
+  }
   async function visualFourNotes() {
     const token = PineRenderer.generation;
     const sequence = ['low','high','mid','low'];
@@ -215,9 +224,7 @@
       if (token !== PineRenderer.generation) return;
       const note = sequence[index];
       PineAudio.play(note);
-      document.querySelectorAll('.note-dot').forEach(dot => dot.classList.toggle('active', dot.dataset.note === note && Number(dot.dataset.index) === index));
-      const plate = document.querySelector(`[data-note="${note}"]`);
-      if (plate) { plate.classList.remove('sound-wave'); void plate.getBoundingClientRect(); plate.classList.add('sound-wave'); }
+      flashNote(note);
       await PineRenderer.wait(560);
     }
   }
@@ -396,7 +403,13 @@
       case 'PLAY_NOTES': visualFourNotes(); break;
       case 'STRIKE': {
         if (!state.act || !state.act.steps.malletInstalled) { PineRenderer.toast('先把木槌装回支架。'); return; }
-        noteAttempt.push(data.note === 'mid' ? 'medium' : data.note); PineAudio.play(data.note);
+        noteAttempt.push(data.note === 'mid' ? 'medium' : data.note);
+        PineAudio.play('strike-' + data.note);
+        flashNote(data.note);
+        if (!PineAudio.enabled && !runtime.soundHintShown) {
+          runtime.soundHintShown = true;
+          PineRenderer.toast('声音还没开启，可点右上角「静」打开。', 3400);
+        }
         if (noteAttempt.length === 4) { const value = noteAttempt.slice(); noteAttempt = []; dispatch({type:'PUZZLE',id:'A4',value}); }
         break;
       }
