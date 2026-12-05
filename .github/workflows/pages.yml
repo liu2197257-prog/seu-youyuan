@@ -1,4 +1,4 @@
-name: Deploy game to GitHub Pages
+﻿name: Deploy game to GitHub Pages
 
 # 只发布 dist/ 静态文件；游戏本身仍是双击可玩的纯静态页面。
 on:
@@ -33,3 +33,4 @@ jobs:
           path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
+# retry 2026-12-05：Pages 部署服务当日异常，重跑一次
