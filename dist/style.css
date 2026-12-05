@@ -124,7 +124,10 @@ body.force-landscape #stage {
 .leaf-stir { transform-origin: center bottom; animation: leaf-stir 4s ease-in-out infinite; }
 .ink-shiver { animation: ink-shiver .13s linear 10; }
 .falling-ink { animation: falling-ink 4s ease-in both; }
-.resin-rise { animation: resin-rise 3s ease-in-out both; }
+.resin-rise { animation: resin-seep 2.6s ease-out both; }
+.resin-gloss { animation: resin-gloss 2.4s ease-in-out 2.4s infinite; }
+.resin-drop { transform-box: fill-box; transform-origin: center; animation: resin-cycle 12s ease-in-out 2.4s infinite; }
+.resin-rise.is-solidify { animation: resin-solidify .34s ease-in forwards; }
 .ring-turn { transform-box: fill-box; transform-origin: center; transition: transform .18s ease-out; }
 .note-dot { opacity: .25; }
 .note-dot.active { opacity: 1; fill: #b28e4f; transform: scale(1.25); }
@@ -136,7 +139,10 @@ body.force-landscape #stage {
 @keyframes leaf-stir { 50% { transform: rotate(1.3deg); } }
 @keyframes ink-shiver { 0% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
 @keyframes falling-ink { to { opacity: 0; transform: translate(45px,-80px); } }
-@keyframes resin-rise { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes resin-seep { from { opacity: 0; } to { opacity: 1; } }
+@keyframes resin-gloss { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
+@keyframes resin-cycle { 0% { transform: translateY(0); opacity: .9; } 55% { transform: translateY(-54px); opacity: .95; } 72% { opacity: 0; } 78% { transform: translateY(0); opacity: 0; } 100% { transform: translateY(0); opacity: .9; } }
+@keyframes resin-solidify { 0% { filter: brightness(1); opacity: 1; } 55% { filter: brightness(1.5) saturate(1.25); opacity: 1; } 100% { filter: brightness(1.7); opacity: 0; } }
 @keyframes sound-wave { from { opacity: .7; transform: scale(.7); } to { opacity: 0; transform: scale(1.35); } }
 @keyframes path-flow { to { stroke-dashoffset: -40; } }
 

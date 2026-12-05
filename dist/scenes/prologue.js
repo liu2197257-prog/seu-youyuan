@@ -151,28 +151,32 @@
   function map(state, runtime) {
     runtime = runtime || {};
     const broken = U.flag(state, ['treeBroken', 'pineBroken']);
-    const player = runtime.player || { x: 640, y: 620 };
+    const player = runtime.player || { x: 430, y: 640 };
     return PineArt.scene('prologue-campus', {
       background: U.backdrop('courtyard'),
-      midground: PineArt.pine(state.amber || {}, { x: 640, y: 446, scale: .8, era: 'prologue', broken }) +
-        PineArt.camera({ x: 880, y: 505, scale: .61, bag: true, photo: true }),
-      interactable: U.hotspot('pine', '六朝松', 530, 234, 220, 359, 'MAP_TARGET', { target: 'pine', scene: 'tree' }) +
-        U.hotspot('nearbyCamera', '树旁的相机', 800, 400, 190, 190, 'MAP_TARGET', { target: 'camera', scene: 'camera' }),
-      overlay: `<g pointer-events="none">${U.caption('六朝松', 640, 653, { size: 19 })}${U.caption('树旁架着一台相机', 935, 655, { size: 16 })}</g>`,
+      midground: PineArt.pine(state.amber || {}, { x: 640, y: 446, scale: 1.12, era: 'prologue', broken }) +
+        `<ellipse cx="1006" cy="668" rx="96" ry="14" fill="#443931" opacity=".18"/>` +
+        PineArt.camera({ x: 1000, y: 591, scale: .42, bag: true, photo: true }),
+      interactable: U.hotspot('pine', '六朝松', 450, 220, 300, 470, 'MAP_TARGET', { target: 'pine', scene: 'tree', anchorX: 640, anchorY: 600 }) +
+        U.hotspot('nearbyCamera', '树旁的相机', 930, 500, 190, 180, 'MAP_TARGET', { target: 'camera', scene: 'camera', anchorX: 1000, anchorY: 660 }),
+      overlay: `<g pointer-events="none">${U.caption('六朝松', 640, 703, { size: 19 })}${U.caption('树旁架着一台相机', 1000, 703, { size: 16 })}</g>`,
       character: `<g id="map-player" class="map-player" transform="translate(${player.x} ${player.y})"><ellipse cx="0" cy="12" rx="21" ry="8" fill="#3b3429" opacity=".2"/><circle cx="0" cy="-25" r="12" fill="#51483b"/><path d="M-16 12L-11-15Q0-23 11-15L17 12Z" fill="#665d4e" stroke="#3b3228" stroke-width="3"/></g>`
     }, { era: 'prologue' });
   }
   function camera(state) {
     const lens = U.flag(state,['lensInstalled','filterInstalled']);
     const broken = U.flag(state,['treeBroken','pineBroken']);
-    const keeper = lens ? PineArt.keeper({ x: 847, y: 408, scale: .86, pose: broken ? 'lowered' : 'reach', className: broken ? '' : 'quiet-pulse' }) : '';
+    const keeper = lens ? PineArt.keeper({ x: 847, y: 481.6, scale: .442, pose: broken ? 'lowered' : 'reach', className: broken ? '' : 'quiet-pulse' }) : '';
     return U.room('prologue-camera', state, {
       midground: U.cameraView({ status: broken ? 'broken' : 'normal' }, lens, false),
-      interactable: U.hotspot('cameraBag','检查相机包',930,450,190,190,'OPEN_BAG') +
+      interactable: (broken ? U.hotspot('viewPine','贴近看树上的裂口',560,110,345,458,'ENTER_SCENE',{ scene:'pine', mode:'pine' }) : '') +
+        U.hotspot('cameraBag','检查相机包',930,450,190,190,'OPEN_BAG') +
         U.hotspot('oldPhoto','查看旧照片',320,85,230,180,'SHOW_PHOTO') +
         U.hotspot('filterFrame','空滤镜框',210,490,150,150,'USE_ON_TARGET',{ target:'filterFrame' }) +
         U.hotspot('backCampus','返回校园',30,606,170,86,'ENTER_SCENE',{ scene:'campus' }),
       overlay: `${U.viewfinder()}
+        ${broken ? '<rect class="quiet-pulse" x="560" y="110" width="345" height="458" rx="16" fill="none" stroke="#c8ab6d" stroke-width="3" opacity=".45"/>' : ''}
+        ${broken ? U.caption('点树上的裂口，走近看', 730, 692, { size: 17 }) : ''}
         ${!lens && (state.inventory || []).includes('lens') ? '<rect class="quiet-pulse" x="200" y="480" width="170" height="170" rx="10" fill="none" stroke="#c8ab6d" stroke-width="4"/>' : ''}`,
       character: keeper
     });
@@ -182,7 +186,12 @@
     return U.room('prologue-pine', state, {
       backdrop: 'courtyard-close',
       midground: PineArt.pine(state.amber || {}, { x: 610, y: 336, scale: 1.52, broken: true, era: 'prologue' }),
-      interactable: (!hasAmber ? `<g class="resin-rise"><path d="M607 352C599 374 582 391 585 407C589 432 623 433 629 407C632 391 615 371 607 352Z" fill="#947044" stroke="#4d3928" stroke-width="4"/><path d="M602 374Q587 398 597 408" fill="none" stroke="#bb9765" stroke-width="3" stroke-linecap="round"/></g>` + U.hotspot('resin','触碰悬浮的树脂',555,330,125,135,'TAKE',{ item:'amber' }) : U.hotspot('crack','把年轮珀贴入裂口',530,225,150,280,'USE_ON_TARGET',{ target:'crack' })) +
+      interactable: (!hasAmber ? `<g class="resin-rise">
+          <path d="M634 344L620 382L605 410L596 438" fill="none" stroke="#2b2218" stroke-width="14" stroke-linecap="round" opacity=".26" transform="translate(3 3)"/>
+          <path d="M634 344L620 382L605 410L596 438" fill="none" stroke="#8a5f33" stroke-width="9" stroke-linecap="round"/>
+          <path class="resin-gloss" d="M630 350L617 386L603 412L595 434" fill="none" stroke="#e3c187" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+          <g class="resin-drop"><ellipse cx="608" cy="404" rx="7.5" ry="10" fill="#a9743f" stroke="#4b3521" stroke-width="2"/>
+            <ellipse cx="605.5" cy="400" rx="2.4" ry="3.2" fill="#f2ddb0" opacity=".9"/></g></g>` + U.hotspot('resin','触碰悬浮的树脂',555,330,125,135,'TAKE',{ item:'amber' }) : U.hotspot('crack','把年轮珀贴入裂口',530,225,150,280,'USE_ON_TARGET',{ target:'crack' })) +
         U.hotspot('backCamera','回到取景框',40,600,160,86,'ENTER_SCENE',{ scene:'camera' }) +
         U.hotspot('backCampus','返回校园',220,600,160,86,'ENTER_SCENE',{ scene:'campus' }),
       overlay: '',

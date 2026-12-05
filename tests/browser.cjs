@@ -118,6 +118,23 @@ async function main() {
     record('首屏存在可交互热区', boot.hotspots > 0, `hotspots=${boot.hotspots}`);
     record('未取得年轮珀时隐藏年轮珀按钮', boot.amberHidden);
     record('首屏给出目标提示', !!boot.objective);
+    const entryGeo = await cdp.eval(`(() => {
+      const svg = document.querySelector('#scene svg'); const sb = svg.getBoundingClientRect(); const k = 1280 / sb.width;
+      const bb = sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect();
+        return { h: r.height * k, bottom: (r.bottom - sb.y) * k }; };
+      return { pine: bb('.art-pine'), camera: bb('.art-camera'), player: PineGame.runtime.player };
+    })()`);
+    record('入场页：树明显大于相机（≥2.4 倍高）',
+      entryGeo.pine && entryGeo.camera && entryGeo.pine.h / entryGeo.camera.h >= 2.4, JSON.stringify(entryGeo));
+    record('入场页：相机脚踩在地面（脚底≈668）',
+      entryGeo.camera && Math.abs(entryGeo.camera.bottom - 668) <= 4, JSON.stringify(entryGeo));
+    record('入场页：出生点移到树左侧空地 (430,640)',
+      entryGeo.player && entryGeo.player.x === 430 && entryGeo.player.y === 640, JSON.stringify(entryGeo.player));
+    const walkClamp = await cdp.eval(`(async () => { PineGame.runtime.move = { x: 0, y: -1 };
+      await new Promise(r => setTimeout(r, 900));
+      PineGame.runtime.move = { x: 0, y: 0 };
+      return { y: PineGame.runtime.player.y, x: PineGame.runtime.player.x }; })()`);
+    record('入场页：小人向上走也只能停在砖地带上沿（y≥630）', walkClamp.y >= 629.5 && walkClamp.y <= 631.5, JSON.stringify(walkClamp));
 
     await cdp.eval(`window.__PINE_TEST_TIMING__ = true; true`);
 
@@ -241,6 +258,15 @@ async function main() {
     // 无镜片时绝不能看到守忆者、也不能让树断裂
     let st = await stateOf();
     record('门槛1：未装镜片时树未断裂', (await cdp.eval(`PineGame.state.prologue.treeBroken`)) === false);
+    const pineBeforeBreak = await cdp.eval(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      PineGame.dispatch({ type: 'ENTER', scene: 'prologue_campus' }); await wait(250);
+      PineGame.runtime.player = { x: 640, y: 660 };
+      PineGame.onAction({ action: 'MAP_TARGET', target: 'pine', scene: 'tree' }); await wait(400);
+      const mode = PineGame.runtime.prologueMode;
+      PineGame.dispatch({ type: 'ENTER', scene: 'prologue_pine' }); await wait(250);
+      return { mode };
+    })()`);
+    record('未断树时点「六朝松」仍进取景框视角', pineBeforeBreak.mode === 'camera', JSON.stringify(pineBeforeBreak));
 
     const openBag = () => cdp.eval(`document.querySelector('#scene [data-action="OPEN_BAG"] .hit-area')
       .dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
@@ -284,11 +310,44 @@ async function main() {
     const broken = await cdp.eval(`PineGame.state.prologue`);
     record('断裂发生于触碰之前（状态由安装动作一次性驱动）', broken.treeBroken === true && broken.crackTouched === false);
     await shot('02-prologue-broken');
+    const afterBreak = await cdp.eval(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      PineGame.dispatch({ type: 'ENTER', scene: 'prologue_campus' }); await wait(250);
+      PineGame.runtime.player = { x: 640, y: 660 };
+      PineGame.onAction({ action: 'MAP_TARGET', target: 'pine', scene: 'tree' }); await wait(400);
+      const mapMode = PineGame.runtime.prologueMode;
+      PineGame.dispatch({ type: 'ENTER', scene: 'prologue_campus' }); await wait(250);
+      PineGame.runtime.player = { x: 1000, y: 660 };
+      PineGame.onAction({ action: 'MAP_TARGET', target: 'camera', scene: 'camera' }); await wait(400);
+      const cameraHotspots = [...document.querySelectorAll('#scene [data-action]')].map(e => e.getAttribute('aria-label'));
+      const pineEl = document.querySelector('#scene .art-pine'), keeperEl = document.querySelector('#scene .art-keeper');
+      const ratio = keeperEl && pineEl ? +(keeperEl.getBoundingClientRect().height / pineEl.getBoundingClientRect().height).toFixed(3) : null;
+      const viewHot = [...document.querySelectorAll('#scene [data-action="ENTER_SCENE"]')].find(e => (e.getAttribute('aria-label') || '').includes('裂口'));
+      if (viewHot) PineGame.onAction(Object.assign({}, viewHot.dataset));
+      await wait(400);
+      return { mapMode, cameraHotspots, keeperRatio: ratio, afterClickTree: PineGame.runtime.prologueMode,
+        labels: [...document.querySelectorAll('#scene [data-action]')].map(e => e.getAttribute('aria-label')) };
+    })()`);
+    record('断树后地图点「六朝松」直接进树前视角', afterBreak.mapMode === 'pine', JSON.stringify({ mapMode: afterBreak.mapMode }));
+    record('断树后取景框出现「点树」入口并可切到树前', !!afterBreak.cameraHotspots.some(l => /裂口/.test(l || '')) && afterBreak.afterClickTree === 'pine', JSON.stringify(afterBreak));
+    record('守忆者缩小到六朝松高度约 1/3', afterBreak.keeperRatio !== null && Math.abs(afterBreak.keeperRatio - 1 / 3) <= 0.03, JSON.stringify({ keeperRatio: afterBreak.keeperRatio }));
+    // 回到断树后的树前视角，继续后续取树脂流程
+    await cdp.eval(`PineGame.dispatch({ type: 'ENTER', scene: 'prologue_campus' })`); await sleep(200);
+    await cdp.eval(`PineGame.runtime.player = { x: 640, y: 660 }`); await sleep(120);
+    await cdp.eval(`PineGame.onAction({ action: 'MAP_TARGET', target: 'pine', scene: 'tree' })`); await sleep(400);
 
     r = await act({ type: 'TOUCH', target: 'treeCrack' });
     record('触碰树干裂口', r.changed);
-    r = await act({ type: 'TAKE', item: 'amber' });
-    record('树脂凝成唯一一枚年轮珀', r.changed && (await stateOf()).rings === 0);
+    const resinPick = await cdp.eval(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      const h = [...document.querySelectorAll('#scene [data-action="TAKE"]')].find(e => e.dataset.item === 'amber');
+      if (!h) return { error: 'no resin hotspot' };
+      PineGame.onAction(Object.assign({}, h.dataset));
+      await wait(120);
+      return { solidifying: !!document.querySelector('#scene .resin-rise.is-solidify') };
+    })()`);
+    record('取树脂时有「凝实」动画', resinPick.solidifying === true, JSON.stringify(resinPick));
+    await sleep(600);
+    const amberOwned = await cdp.eval(`PineGame.state.ringAmber.owned === true && !!document.querySelector('#scene .resin-rise') === false`);
+    record('树脂凝成唯一一枚年轮珀', amberOwned === true, JSON.stringify({ amberOwned, rings: (await stateOf()).rings }));
     await shot('03-prologue-amber');
 
     r = await act({ type: 'USE', item: 'amber', target: 'treeCrack' });

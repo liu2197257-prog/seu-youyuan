@@ -1,7 +1,7 @@
 /* Main composition root: input -> pure state transition -> renderer/audio effects. */
 (function (global) {
   'use strict';
-  let state, runtime = { player: { x: 640, y: 620 }, move: { x: 0, y: 0 }, nearby: null, selectedItem: null, prologueMode: 'camera', letterCamera: false };
+  let state, runtime = { player: { x: 430, y: 640 }, move: { x: 0, y: 0 }, nearby: null, selectedItem: null, prologueMode: 'camera', letterCamera: false };
   let lastFrame = 0, lastNearCheck = 0, lastStep = 0, noteAttempt = [], hintLevels = {};
   let started = false;
   let orientationLocked = false, forceLandscape = false, forceRequested = false;
@@ -42,8 +42,11 @@
     const changedScene = previous.scene !== state.scene || previous.era !== state.era;
     if (changedScene) {
       PineRenderer.beginScene(); runtime.nearby = null; noteAttempt = []; runtime.selectedItem = null; runtime.letterCamera = false;
-      if (state.scene === 'prologue_pine' && previous.scene !== 'prologue_pine') runtime.prologueMode = 'camera';
-      if (sceneIsMap()) runtime.player = { x: 640, y: 620 };
+      if (state.scene === 'prologue_pine' && previous.scene !== 'prologue_pine') {
+        runtime.prologueMode = runtime.pendingPrologueMode || 'camera';
+        runtime.pendingPrologueMode = null;
+      }
+      if (sceneIsMap()) runtime.player = state.scene === 'prologue_campus' ? { x: 430, y: 640 } : { x: 640, y: 620 };
     }
     if (runtime.selectedItem && !(state.inventory || []).includes(runtime.selectedItem)) runtime.selectedItem = null;
     PineRenderer.render(state, runtime);
@@ -165,9 +168,11 @@
       if (!hit) return null;
       const x = Number(hit.getAttribute('x')), y = Number(hit.getAttribute('y'));
       const w = Number(hit.getAttribute('width')), h = Number(hit.getAttribute('height'));
+      const anchorX = element.dataset.anchorX !== undefined ? Number(element.dataset.anchorX) : x + w / 2;
+      const anchorY = element.dataset.anchorY !== undefined ? Number(element.dataset.anchorY) : y + h / 2;
       return { target: element.dataset.target, scene: element.dataset.scene || element.dataset.target,
         name: element.getAttribute('aria-label') || element.dataset.target,
-        x: x + w / 2, y: y + h / 2, radius: Math.max(125, Math.min(180, Math.max(w,h) * .7)) };
+        x: anchorX, y: anchorY, radius: Math.max(125, Math.min(180, Math.max(w,h) * .7)) };
     }).filter(Boolean);
   }
   function updateNearby() {
@@ -188,8 +193,14 @@
     const scene = fullScene(target.scene || target.target);
     if (!scene || !PineState.canEnter(state,scene)) { PineRenderer.toast('这里现在还没有回应。'); return; }
     if (scene === state.scene) {
-      if (state.era === 'prologue' && scene === 'prologue_pine') { runtime.prologueMode = 'camera'; PineRenderer.render(state,runtime); updateBackButton(); }
+      if (state.era === 'prologue' && scene === 'prologue_pine') {
+        runtime.prologueMode = target.mode === 'pine' ? 'pine' : 'camera';
+        PineRenderer.render(state,runtime); updateBackButton();
+      }
       return;
+    }
+    if (state.era === 'prologue' && scene === 'prologue_pine') {
+      runtime.pendingPrologueMode = (target.target === 'pine' && state.prologue && state.prologue.treeBroken) ? 'pine' : 'camera';
     }
     dispatch({ type: 'ENTER', scene });
   }
@@ -198,8 +209,9 @@
     if (started && sceneIsMap() && PineInput.movementEnabled) {
       const moving = runtime.move.x || runtime.move.y;
       if (moving) {
+        const minY = state.scene === 'prologue_campus' ? 630 : 85;
         runtime.player.x = Math.max(35, Math.min(1245, runtime.player.x + runtime.move.x * 250 * dt));
-        runtime.player.y = Math.max(85, Math.min(680, runtime.player.y + runtime.move.y * 250 * dt));
+        runtime.player.y = Math.max(minY, Math.min(680, runtime.player.y + runtime.move.y * 250 * dt));
         if (time - lastStep > 430) { PineAudio.play('step'); lastStep = time; }
       }
       // 静止时也定期刷新附近目标，确保进入/离开交互半径立刻有反馈。
@@ -327,7 +339,7 @@
   }
   function restart() {
     PineRenderer.beginScene(); PineAudio.stopAll();
-    state = PineState.createInitialState(); runtime = { player:{x:640,y:620}, move:{x:0,y:0}, nearby:null, selectedItem:null, prologueMode:'camera', letterCamera:false };
+    state = PineState.createInitialState(); runtime = { player:{x:430,y:640}, move:{x:0,y:0}, nearby:null, selectedItem:null, prologueMode:'camera', letterCamera:false };
     noteAttempt = []; hintLevels = {}; visitedScenes.clear(); visitedScenes.add(state.scene);
     PineRenderer.render(state,runtime); updateBackButton(); processIntro();
   }
@@ -359,11 +371,18 @@
     }
     switch (action) {
       case 'TAKE': {
-        if (data.item === 'amber' && state.era === 'prologue' && !state.prologue.crackTouched) {
-          // 点击悬浮树脂：先触碰裂口，再由树脂凝成年轮珀。
-          const touch = dispatch({type:'TOUCH',target:'treeCrack'});
-          if (touch.changed) dispatch({type:'TAKE',item:'amber'});
-          return;
+        if (data.item === 'amber' && state.era === 'prologue' && !state.ringAmber.owned) {
+          // 点击贴着裂缝的树脂：先凝实一下，再取走并凝成年轮珀。
+          const group = document.querySelector('#scene .resin-rise');
+          const takeAmber = () => {
+            if (!state.prologue.crackTouched) {
+              const touch = dispatch({type:'TOUCH',target:'treeCrack'});
+              if (!touch.changed) return;
+            }
+            dispatch({type:'TAKE',item:'amber'});
+          };
+          if (group) { group.classList.add('is-solidify'); setTimeout(takeAmber, 320); return; }
+          takeAmber(); return;
         }
         if (data.item === 'indicatorMaterials') {
           if (!state.inventory.includes('leafFrame')) dispatch({type:'TAKE',item:'leafFrame'});
@@ -422,7 +441,7 @@
         dispatch({type:'PROJECT_EVIDENCE',value:evidence,evidence}); break;
       }
       case 'RETURN_LETTER': dispatch({type:'RETURN_LETTER'}); break;
-      case 'ENTER_SCENE': enterTarget({target:data.target||data.scene,scene:data.scene}); break;
+      case 'ENTER_SCENE': enterTarget({target:data.target||data.scene,scene:data.scene,mode:data.mode}); break;
       case 'OPEN_MUSEUM': enterTarget({target:'museum',scene:'museum'}); break;
       default: dispatch(Object.assign({},data,{type:action}));
     }
