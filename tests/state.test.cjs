@@ -158,11 +158,12 @@ function to2002() {
 }
 
 function collectEvidence(state) {
+  // 典礼册要先用名册续页上的「二〇〇二」戳，所以先拿名册，再查大礼堂。
   return run(state, [
-    { type: 'ENTER', scene: 'act4_hall' },
-    { type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } },
     { type: 'ENTER', scene: 'act4_alumni' },
     { type: 'PUZZLE', id: 'D2', value: { page: 'continuation', name: '沈立' } },
+    { type: 'ENTER', scene: 'act4_hall' },
+    { type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } },
     { type: 'ENTER', scene: 'act4_frontyard' },
     { type: 'PUZZLE', id: 'D3', value: { target: 'repairPlaque', name: '沈立' } }
   ]);
@@ -288,11 +289,14 @@ test('第三章必须先将两段记忆对入齿轮槽，再装齿轮', () => {
 test('门槛 6：三物证未集齐不能逐件投射，集齐后每件仅投一次', () => {
   let state = to2002();
   reject(state, { type: 'PUZZLE', id: 'D4', value: 'ceremonyRecord' }, 'EVIDENCE_INCOMPLETE');
+  // 先来大礼堂：没有名册续页的「二〇〇二」戳，典礼册不能猜
+  state = apply(state, { type: 'ENTER', scene: 'act4_hall' });
+  reject(state, { type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } }, 'ROSTER_REQUIRED');
   state = run(state, [
-    { type: 'ENTER', scene: 'act4_hall' },
-    { type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } },
     { type: 'ENTER', scene: 'act4_alumni' },
     { type: 'PUZZLE', id: 'D2', value: { page: 'continuation', name: '沈立' } },
+    { type: 'ENTER', scene: 'act4_hall' },
+    { type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } },
     { type: 'ENTER', scene: 'act4_tree' }
   ]);
   reject(state, { type: 'PUZZLE', id: 'D4', value: 'ceremonyRecord' }, 'EVIDENCE_INCOMPLETE');

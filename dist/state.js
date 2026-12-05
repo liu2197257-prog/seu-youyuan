@@ -690,6 +690,7 @@
       var evidenceId = id === 'D1' ? 'ceremonyRecord' : (id === 'D2' ? 'rosterContinuation' : 'repairPlaque');
       if (state.era !== '2002' || state.scene !== expectedScene) return rejected(state, action, 'WRONG_SCENE');
       if (state.act.evidence.indexOf(evidenceId) !== -1) return rejected(state, action, 'ALREADY_COLLECTED');
+      if (id === 'D1' && state.act.evidence.indexOf('rosterContinuation') === -1) return rejected(state, action, 'ROSTER_REQUIRED');
       if (!Puzzles.check(id, value)) return wrongAnswer(state, action);
       return accepted(state, [{ type: 'EVIDENCE_COLLECTED', evidence: evidenceId }], function (next) {
         next.act.evidence.push(evidenceId);

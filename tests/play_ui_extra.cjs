@@ -120,7 +120,9 @@ const check = (name, ok, detail) => {
     await ev(`document.getElementById('audio-button').click()`);
     await sleep(200);
 
-    // 错误答案反馈：抽屉错序
+    // 错误答案反馈：抽屉错序（先按流程拿到书页图纸，抽屉才会可开）
+    await ev(`PineGame.dispatch({type:'TAKE',item:'drawingFragment1'})`);
+    await sleep(220);
     await clickHot('检查抽屉的三个图案转盘');
     check('可打开抽屉转盘', await modal());
     await btn('打开抽屉');

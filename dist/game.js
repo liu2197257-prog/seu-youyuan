@@ -88,8 +88,7 @@
         // 刻针经过窗格纹 → 台面掠过窗影；经过声波纹 → 响起大礼堂的四个音。
         if (state.era === '1933') {
           await PineRenderer.wait(700);
-          document.querySelectorAll('.scene-layer-overlay').forEach(g => { g.classList.add('shadow-drift'); });
-          visualFourNotes();
+                visualFourNotes();
         }
         PineRenderer.toast(`第${['一','二','三'][effect.ring-1]}圈年轮已经刻入。`,2800);
       }
@@ -122,13 +121,13 @@
         const key = ({ceremonyRecord:'ceremony',rosterContinuation:'roster',repairPlaque:'repair'})[lastEvidence];
         if (key) await PineRenderer.showDialogue(PineContent.dialogues.act4.evidenceReactions[key],'守忆者');
       }
-      else if (type === 'LAST_LINE') { await PineRenderer.wait(1200); await PineRenderer.showDialogue(PineContent.dialogues.act4.final,'守忆者'); }
+      else if (type === 'LAST_LINE') { await PineRenderer.wait(1200); await PineRenderer.showDialogue(PineContent.dialogues.act4.final,'守忆者'); await PineRenderer.wait(1200); }
       else if (type === 'GUARDIAN_DISSOLVES') await playEnding();
       else if (type === 'NEW_SPROUT') PineAudio.play('sprout');
     }
   }
   function rejectionText(reason) {
-    const messages = { MISSING_ITEM:'先在物品栏选中能用于这里的东西。',WRONG_TARGET:'这里装不上。',WRONG_SCENE:'这里用不上这件东西。',ALREADY_USED:'这一步已经做过了。',TARGET_NOT_HERE:'这里没有这个目标。',WRONG_PUZZLE_ANSWER:'机关轻轻回弹，顺序还不对。',MISSING_GEARS:'齿轮还没有装齐，手柄只能空转。',AMBER_NOT_INSERTED:'先把年轮珀嵌入中央凹槽。',DEVICE_NOT_READY:'装置还有一处没有准备好。',C1_REQUIRED:'还缺些什么。先去看看前工院。',CORE_BUILDINGS_INCOMPLETE:'还缺些什么。两栋核心建筑的记忆还没有汇合。',EVIDENCE_INCOMPLETE:'三件成果物证还没有集齐。',MALLET_REQUIRED:'先把木槌装回支架。',DRAWER_LOCKED:'抽屉还锁着。',FRAGMENT_ONE_REQUIRED:'先看看反复翻动的那本书。',MEMORY_ALIGNMENT_REQUIRED:'要先把对应记忆对入槽位。',STORY_REQUIRED:'先听完树前的那段回忆。',B3_REQUIRED:'先汇合门旁的两段线索。',CRACK_NOT_TOUCHED:'先触碰树干上的裂口。',ALREADY_IN_SCENE:'已经在这里了。',ALREADY_PROJECTED:'这件物证已经投射过了。',ALREADY_COLLECTED:'这件物证已经记录过了。',SCENE_LOCKED:'这里现在还没有回应。' };
+    const messages = { MISSING_ITEM:'先在物品栏选中能用于这里的东西。',WRONG_TARGET:'这里装不上。',WRONG_SCENE:'这里用不上这件东西。',ALREADY_USED:'这一步已经做过了。',TARGET_NOT_HERE:'这里没有这个目标。',WRONG_PUZZLE_ANSWER:'机关轻轻回弹，顺序还不对。',MISSING_GEARS:'齿轮还没有装齐，手柄只能空转。',AMBER_NOT_INSERTED:'先把年轮珀嵌入中央凹槽。',DEVICE_NOT_READY:'装置还有一处没有准备好。',C1_REQUIRED:'还缺些什么。先去看看前工院。',CORE_BUILDINGS_INCOMPLETE:'还缺些什么。两栋核心建筑的记忆还没有汇合。',EVIDENCE_INCOMPLETE:'三件成果物证还没有集齐。',MALLET_REQUIRED:'先把木槌装回支架。',DRAWER_LOCKED:'抽屉还锁着。',FRAGMENT_ONE_REQUIRED:'先看看反复翻动的那本书。',MEMORY_ALIGNMENT_REQUIRED:'要先把对应记忆对入槽位。',STORY_REQUIRED:'先听完树前的那段回忆。',B3_REQUIRED:'先汇合门旁的两段线索。',CRACK_NOT_TOUCHED:'先触碰树干上的裂口。',ALREADY_IN_SCENE:'已经在这里了。',ALREADY_PROJECTED:'这件物证已经投射过了。',ALREADY_COLLECTED:'这件物证已经记录过了。',SCENE_LOCKED:'这里现在还没有回应。',ALREADY_COMPLETED:'这一步已经做过了。',ALREADY_TAKEN:'这件东西已经收在物品栏里了。',ALREADY_TOUCHED:'已经触碰过了。',ALREADY_GRAFTED:'这一圈已经接合过了。',ALREADY_ENGRAVED:'这一圈已经刻好了。',AMBER_ALREADY_OWNED:'年轮珀已经在手上了。',AMBER_ALREADY_INSERTED:'年轮珀已经嵌在凹槽里了。',AMBER_NOT_OWNED:'还没有拿到年轮珀。',EVIDENCE_NOT_COLLECTED:'这件物证还没有收集。',ENDING_NOT_READY:'还差最后一步。',ITEM_NOT_HERE:'这里没有这件东西。',LESSON_PLAN_REQUIRED:'先找到那份教案。',MISSING_MEMORY:'记忆还没有对上。',MODEL_MEMORY_REQUIRED:'模型还缺一段记忆。',NOT_A_GEAR:'这不是一枚齿轮。',NOTHING_TO_GRAFT:'这里没有可以接合的东西。',RING_NOT_READY:'年轮还没有准备好。',ROSTER_REQUIRED:'先找到那本名册。',SLOT_OCCUPIED:'这个槽位已经占住了。',WRONG_SLOT:'这个槽位不对。',SOUND_MEMORY_REQUIRED:'先把那四个音听完。',SPROUT_NOT_READY:'幼苗还没有站稳。',TRANSMISSION_NOT_REPAIRED:'传动还没有接上。',TREE_NOT_BROKEN:'树还没有裂开。',DRAWING_MEMORY_REQUIRED:'还缺一段描图的记忆。',C2_PROJECTION_REQUIRED:'先把投影对上。',MEMORIAL_REAL_LAYER_ONLY:'这里只能看真实的展品。' };
     return messages[reason] || '这个操作现在无法完成。';
   }
   async function playPrologueBreak() {
@@ -137,7 +136,7 @@
     const broken = PineArt.pine({status:'broken'},{x:590,y:355,scale:1.2});
     const stand = PineArt.keeper({x:820,y:380,scale:1.2,pose:'stand'});
     const reach = PineArt.keeper({x:820,y:380,scale:1.2,pose:'turn-reach'});
-    const lowered = PineArt.keeper({x:820,y:380,scale:1.2,pose:'lowered',className:'ink-shiver'});
+    const lowered = PineArt.keeper({x:820,y:380,scale:1.2,pose:'lowered'});
     const html = `<svg viewBox="0 0 1280 720" width="100%" height="100%">${PineSceneUtil.backdrop('courtyard')}<style>
       .p0{animation:p0 6.4s both}.p1{opacity:0;animation:p1 6.4s both}.p2{opacity:0;animation:p2 6.4s both}.tb{opacity:0;animation:tb 6.4s both}
       @keyframes p0{0%,12%{opacity:1}20%,100%{opacity:0}}@keyframes p1{0%,12%{opacity:0}20%,52%{opacity:1}62%,100%{opacity:0}}@keyframes p2{0%,55%{opacity:0}65%,78%{opacity:1}100%{opacity:.9}}@keyframes tb{0%,43%{opacity:0}47%,100%{opacity:1}}
@@ -150,15 +149,54 @@
   }
   async function playSelfStory() {
     const lines = PineContent.dialogues.act3.selfAccount;
+    const ink = '#332e26';
+    const frame = html => `<svg class="cinematic-frame" viewBox="0 0 1280 720" width="100%" height="100%"><rect width="1280" height="720" fill="#cbbfa4"/>${html}<rect x="0" y="640" width="1280" height="80" fill="#241f19" opacity=".74"/></svg>`;
     const drawings = [
-      '<path d="M380 400h520v190H380z" fill="#d4c5a5"/><path d="M520 430l110 20 80-35M690 380l-55 135" stroke="#66513c" stroke-width="13"/><path d="M710 350l55 120" stroke="#3e3329" stroke-width="9"/>',
-      '<path d="M430 90h420v500H430z" fill="#665744" stroke="#322a22" stroke-width="12"/><path d="M470 130h340v420H470z" fill="#c2b69c"/><path d="M520 500h240v45H520z" fill="#7d6c52"/><path d="M270 570l240-120" stroke="#494036" stroke-width="28"/>',
-      '<path d="M220 520h840" stroke="#716148" stroke-width="18"/><g fill="#5d5b50">' + [0,1,2,3,4,5].map(i=>`<circle cx="${330+i*125}" cy="390" r="45"/><path d="M${285+i*125} 520v-80h90v80"/>`).join('') + '</g>',
-      '<path d="M380 540V210q100-90 200 0v330M700 540V210q100-90 200 0v330" fill="#66675a"/><path d="M500 330l-130 170M820 330l130 170" stroke="#4a4a40" stroke-width="30"/>',
-      '<path d="M350 170h580v370H350z" fill="#d0c09e" stroke="#514332" stroke-width="8"/><path d="M420 250h400M420 310h360M420 370h390" stroke="#8d795b" stroke-width="5"/><path d="M260 550l250-100" stroke="#453a2e" stroke-width="30"/><rect width="1280" height="720" fill="#24251f" opacity=".55"/>'
+      // 1 树前站定 + 名字
+      frame(`<path d="M0 545H1280" stroke="#a6967c" stroke-width="4"/>
+        <path d="M120 310H1160V548H120Z" fill="none" stroke="#8d8169" stroke-width="3" opacity=".4"/>
+        ${PineArt.pine({ status: 'restoring', grafted: 3 }, { x: 470, y: 330, scale: 1.18, era: 'act4' })}
+        ${PineArt.keeper({ x: 870, y: 540, scale: .95, pose: 'stand', fading: true })}
+        <text x="870" y="612" text-anchor="middle" font-size="30" letter-spacing="6" font-family="SimSun,serif" fill="${ink}">刘长睿</text>`),
+      // 2 讲台 + 黑板
+      frame(`<rect x="300" y="110" width="680" height="330" fill="#5c5847" stroke="#373126" stroke-width="10"/>
+        <path d="M360 190H720M360 240H650M360 290H760M360 340H600" stroke="#ded3b4" stroke-width="6" opacity=".82"/>
+        <path d="M240 545H1040" stroke="#9a8d73" stroke-width="4"/>
+        <path d="M470 470H810L846 528H436Z" fill="#8b7555" stroke="#3f352a" stroke-width="6"/>
+        <path d="M486 528V606M794 528V606" stroke="#4a3d2e" stroke-width="12"/>
+        ${PineArt.keeper({ x: 860, y: 545, scale: .88, pose: 'stand', fading: true })}`),
+      // 3 后排学生剪影
+      frame(`<rect x="140" y="150" width="1000" height="250" fill="#b6aa8f" opacity=".38"/>
+        <path d="M390 150V400M640 150V400M890 150V400M140 275H1140" stroke="#8f846c" stroke-width="3" opacity=".45"/>
+        ${[240, 400, 560, 720, 880].map(x => `<rect x="${x - 75}" y="440" width="150" height="18" fill="#7d6a4e" stroke="#453a2c" stroke-width="4"/><path d="M${x - 66} 458V520M${x + 66} 458V520" stroke="#453a2c" stroke-width="7"/>`).join('')}
+        ${[200, 340, 480, 620, 760, 900].map((x, i) => `<g opacity=".55" fill="#3b362e"><circle cx="${x}" cy="${430 - (i % 2) * 6}" r="26"/><path d="M${x - 40} 500Q${x - 44} 452 ${x} 448Q${x + 44} 452 ${x + 40} 500Z"/></g>`).join('')}`),
+      // 4 那一位（略靠前、被窗光照到）
+      frame(`<rect x="140" y="150" width="1000" height="250" fill="#b6aa8f" opacity=".38"/>
+        <path d="M390 150V400M640 150V400M890 150V400M140 275H1140" stroke="#8f846c" stroke-width="3" opacity=".45"/>
+        <path d="M1090 120L820 520H560L900 120Z" fill="#f2e4ba" opacity=".22"/>
+        ${[240, 400, 560, 880].map(x => `<rect x="${x - 75}" y="440" width="150" height="18" fill="#7d6a4e" stroke="#453a2c" stroke-width="4"/><path d="M${x - 66} 458V520M${x + 66} 458V520" stroke="#453a2c" stroke-width="7"/>`).join('')}
+        ${[200, 340, 480, 880].map(x => `<g opacity=".5" fill="#3b362e"><circle cx="${x}" cy="430" r="26"/><path d="M${x - 40} 500Q${x - 44} 452 ${x} 448Q${x + 44} 452 ${x + 40} 500Z"/></g>`).join('')}
+        <g fill="#332e26"><circle cx="710" cy="408" r="30"/><path d="M664 500Q668 446 710 442Q752 446 756 500Z"/></g>
+        <path d="M690 420Q668 436 676 470" fill="none" stroke="#7a6748" stroke-width="3" opacity=".7"/>`),
+      // 5 恶疾：墨色散开
+      frame(`<rect x="820" y="130" width="300" height="270" fill="#b9ad92" stroke="#453a2c" stroke-width="6"/>
+        <path d="M970 130V400M820 265H1120" stroke="#453a2c" stroke-width="5"/>
+        ${PineArt.keeper({ x: 560, y: 540, scale: 1.02, pose: 'dissolve', dissolve: .82, fading: true })}
+        <path d="M700 200Q760 300 720 440" fill="none" stroke="#8d8169" stroke-width="2" stroke-dasharray="4 10" opacity=".6"/>`),
+      // 6 未完成图纸 + 空椅
+      frame(`<path d="M300 470H900L940 540H260Z" fill="#8b7555" stroke="#3f352a" stroke-width="7"/>
+        <path d="M330 540L318 640M860 540L874 640" stroke="#4a3d2e" stroke-width="12"/>
+        <g transform="translate(560 470) rotate(-4)"><rect x="-150" y="-70" width="300" height="120" fill="#d7c8a6" stroke="#6d5b43" stroke-width="4"/>
+          <path d="M-110 -38H60M-110 -12H100M-110 14H-30" stroke="#7c6a4f" stroke-width="4"/></g>
+        <g fill="none" stroke="#4a3d2e" stroke-width="7" opacity=".85"><path d="M960 500H1120V600H960Z"/><path d="M960 500V450M1120 500V450"/><path d="M960 600V650M1120 600V650"/></g>`),
+      // 7 递出年轮珀
+      frame(`<rect width="1280" height="720" fill="#b8ab90" opacity=".55"/>
+        ${PineArt.keeper({ x: 520, y: 545, scale: 1.06, pose: 'reach', fading: true })}
+        <path d="M690 470Q770 430 820 400" fill="none" stroke="#6d5b43" stroke-width="10" opacity=".45"/>
+        <g transform="translate(840 392)">${PineArt.amber({}, { x: 0, y: 0, scale: 1.45 })}</g>`)
     ];
-    for (let i=0;i<lines.length;i++) {
-      await PineRenderer.cinematic(`<svg viewBox="0 0 1280 720" width="100%" height="100%"><rect width="1280" height="720" fill="#c9bda2"/>${drawings[i]}<div class="cinematic-caption">${lines[i]}</div></svg>`,2500);
+    for (let i = 0; i < Math.min(lines.length, drawings.length); i += 1) {
+      await PineRenderer.cinematic(`${drawings[i]}<div class="cinematic-caption">${lines[i]}</div>`, 4000);
     }
   }
   function mapTargets() {
@@ -448,6 +486,10 @@
   }
   function openPuzzle(action,data) {
     data = data || {};
+    if (action === 'OPEN_LIBRARY_LOCK') {
+      if (state.act && state.act.steps.drawerOpen) { PineRenderer.toast('抽屉已经打开了，里面那片图纸也拿走了。'); return; }
+      if (state.act && !state.act.steps.fragment1) { PineRenderer.toast('书页里还夹着一片图纸，先把它收起来。'); return; }
+    }
     if (action === 'OPEN_BLUEPRINT') {
       if (!state.act || !state.act.steps.fragment1) {
         const taken = dispatch({ type: 'TAKE', item: 'drawingFragment1' });
@@ -455,6 +497,9 @@
         return;
       }
       if (!state.inventory.includes('drawingFragment1') || !state.inventory.includes('drawingFragment2')) { PineRenderer.toast('还缺一片图纸。抽屉里也许有。'); return; }
+    }
+    if (action === 'OPEN_EVIDENCE' && data.id === 'ceremony' && state.act && state.act.evidence.indexOf('rosterContinuation') === -1) {
+      PineRenderer.toast('先去校友会堂，在名册里找到那个名字。'); return;
     }
     if (action === 'OPEN_ALUMNI_STEP' && data.step && data.step !== 'wall' && state.act && !state.act.completed.frontyard) {
       PineRenderer.toast('还缺些什么。先去看看前工院。'); return;
@@ -475,7 +520,44 @@
     if (!mapScene || !PineState.canEnter(state, mapScene)) { PineRenderer.toast('现在还不能离开这里。'); return; }
     dispatch({ type: 'ENTER', scene: mapScene });
   }
-  function onDrag(data) { if (global.PinePuzzleUI) PinePuzzleUI.drag(data,{state:viewState(),runtime,dispatch,showDocument,visualFourNotes}); }
+  function onDrag(data) {
+    if (data.id === 'plaqueAmber' && state && state.scene === 'act4_frontyard' && state.act && state.act.evidence.indexOf('repairPlaque') === -1) { plaqueDrag(data); return; }
+    if (global.PinePuzzleUI) PinePuzzleUI.drag(data,{state:viewState(),runtime,dispatch,showDocument,visualFourNotes});
+  }
+  /* 前工院铭牌：拖着年轮珀在墙上找那块新修缮铭牌 */
+  function plaqueDrag(data) {
+    const amber = document.getElementById('plaque-amber');
+    if (!amber) return;
+    if (data.phase === 'start') {
+      const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(amber.getAttribute('transform') || '');
+      runtime.plaqueFrom = { x: m ? Number(m[1]) : 220, y: m ? Number(m[2]) : 620 };
+      return;
+    }
+    const from = runtime.plaqueFrom || { x: 220, y: 620 };
+    const x = Math.max(140, Math.min(1150, from.x + data.dx));
+    const y = Math.max(210, Math.min(660, from.y + data.dy));
+    amber.setAttribute('transform', `translate(${x} ${y})`);
+    const light = document.getElementById('plaque-light');
+    if (light) light.setAttribute('transform', `translate(${x} ${y})`);
+    [['old1', 912, 214], ['old2', 912, 452], ['correct', 1090, 310]].forEach(entry => {
+      const g = document.querySelector(`#scene .plaque-plate[data-plaque="${entry[0]}"]`);
+      if (!g) return;
+      const lit = Math.hypot(x - entry[1], y - entry[2]) < 150;
+      const label = g.querySelector('.plaque-label');
+      if (label) label.style.opacity = lit ? '1' : '.35';
+      if (entry[0] === 'correct') { const name = g.querySelector('#plaque-name'); if (name) name.style.opacity = lit ? '1' : '0'; }
+    });
+    const near = Math.hypot(x - 1090, y - 310) < 120;
+    if (near && !runtime.plaqueTimer) {
+      runtime.plaqueTimer = setTimeout(() => {
+        runtime.plaqueTimer = null;
+        const r = dispatch({ type: 'PUZZLE', id: 'D3', value: { target: 'repairPlaque', name: '沈立' } });
+        if (!r || r.changed !== true) PineRenderer.toast('还没照清楚，再靠近一点。');
+      }, 1000);
+    } else if (!near && runtime.plaqueTimer) {
+      clearTimeout(runtime.plaqueTimer); runtime.plaqueTimer = null;
+    }
+  }
   /* 横屏：先尝试全屏 + 方向锁定；手机禁用旋转或不支持时，整体旋转画布兜底。 */
   function isPortrait() {
     if (window.matchMedia) return window.matchMedia('(orientation: portrait)').matches;

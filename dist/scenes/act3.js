@@ -55,8 +55,8 @@
 
   function map(state, runtime) {
     return U.map(state, runtime, [
-      { id: 'frontyard', art: 'frontyard', name: '前工院', scene: 'frontyard', x: 270, y: 215, scale: .7 },
-      { id: 'alumni', art: 'alumni', name: '校友会堂', scene: 'alumni', x: 1000, y: 215, scale: .68 }
+      { id: 'frontyard', art: 'frontyard', name: '前工院', scene: 'frontyard', x: 270, y: 455, scale: .7 },
+      { id: 'alumni', art: 'alumni', name: '校友会堂', scene: 'alumni', x: 1000, y: 456, scale: .68 }
     ]);
   }
 
@@ -76,7 +76,7 @@
       </g>
       <path d="M55 86H471" stroke="#463e33" stroke-width="11"/>
     </g>`;
-    const oldShadow = `<g id="old-window-shadow" class="shadow-drift" transform="translate(720 154) skewY(-5)" opacity="${aligned ? '.64' : '.39'}">
+    const oldShadow = `<g id="old-window-shadow" transform="translate(720 154) skewY(-5)" opacity="${aligned ? '.64' : '.39'}">
       <path d="M0 0H325V271H0Z" fill="#4e5b50"/>
       <path d="M18 17H307V254H18Z" fill="#b4b59d"/>
       <path d="M18 17H307V254H18Z" fill="none" stroke="#4c584d" stroke-width="13"/>

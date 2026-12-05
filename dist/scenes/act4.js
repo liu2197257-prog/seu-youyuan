@@ -112,14 +112,31 @@
 
   function frontyard(state) {
     const found = collected(state, 'plaque');
+    const plates = [
+      { id: 'old1', x: 912, y: 214, label: '一九八七 · 重修', name: '' },
+      { id: 'old2', x: 912, y: 452, label: '一九九五 · 加固', name: '' },
+      { id: 'correct', x: 1090, y: 310, label: '修缮施工铭牌', name: '沈立' }
+    ];
+    const plateSvg = plates.map(p => `<g class="plaque-plate" data-plaque="${p.id}" transform="translate(${p.x} ${p.y})">
+        <rect x="-95" y="-40" width="190" height="80" rx="7" fill="#6f5a36" stroke="#3c3020" stroke-width="5"/>
+        <rect x="-87" y="-32" width="174" height="64" rx="4" fill="none" stroke="#a98d58" stroke-width="2" opacity=".7"/>
+        <circle cx="-78" cy="-26" r="3.5" fill="#c2a86e"/><circle cx="78" cy="-26" r="3.5" fill="#c2a86e"/>
+        <circle cx="-78" cy="26" r="3.5" fill="#c2a86e"/><circle cx="78" cy="26" r="3.5" fill="#c2a86e"/>
+        <text class="plaque-label" x="0" y="${p.name ? -12 : 6}" text-anchor="middle" font-size="${p.name ? 14 : 17}" font-family="SimSun,serif" fill="#e0cda7" style="opacity:.35;transition:opacity .45s">${p.label}</text>
+        ${p.name ? `<text id="plaque-name" x="0" y="22" text-anchor="middle" font-size="24" font-family="SimSun,serif" fill="#f0dda8" style="opacity:0;transition:opacity 1s ease">${p.name}</text>` : ''}
+      </g>`).join('');
+    const light = `<g id="plaque-light" pointer-events="none" transform="translate(220 620)"><circle r="150" fill="url(#amberGlow)"/><circle r="54" fill="url(#amberGlow2)"/></g>`;
+    const amber = `<g id="plaque-amber" data-drag="plaqueAmber" class="draggable" transform="translate(220 620)">${PineArt.amber({}, { x: 0, y: 0, scale: .7 })}</g>`;
     return U.room('act4-frontyard', state, {
       backdrop: 'frontyard-wall',
-      midground: `<g transform="translate(1087 303)">
-        ${U.caption('修缮施工铭牌', 0, -5, { size: 17, fill: '#ded0aa' })}
-        <g opacity="${found ? 1 : 0}">${U.caption('沈立', 0, 22, { size: 24, fill: '#e0cda7' })}</g>
+      midground: plateSvg,
+      interactable: (found ? '' : amber) + backToMap(),
+      overlay: `<g pointer-events="none">
+        <defs><radialGradient id="amberGlow"><stop offset="0" stop-color="#ffe9b4" stop-opacity=".5"/><stop offset=".55" stop-color="#f0cf8a" stop-opacity=".2"/><stop offset="1" stop-color="#e8c782" stop-opacity="0"/></radialGradient>
+        <radialGradient id="amberGlow2"><stop offset="0" stop-color="#fff4cf" stop-opacity=".85"/><stop offset="1" stop-color="#f2d79a" stop-opacity="0"/></radialGradient></defs>
+        ${found ? `<ellipse cx="1090" cy="303" rx="110" ry="70" fill="#c5a66b" opacity=".16"/>` : light}
+        ${found ? U.caption('沈立', 1090, 345, { size: 24, fill: '#f0dda8' }) : U.caption('拖动年轮珀，照亮新修缮痕迹旁的那块铭牌', 640, 690, { size: 18, fill: '#e8dcc0' })}
       </g>`,
-      interactable: U.hotspot('plaque', '用年轮珀照亮新修缮痕迹旁的铭牌', 990, 229, 194, 149, 'OPEN_EVIDENCE', { id: 'plaque' }) + backToMap(),
-      overlay: found ? '<ellipse cx="1087" cy="303" rx="89" ry="58" fill="#c5a66b" opacity=".14" pointer-events="none"/>' : '',
       character: ''
     });
   }

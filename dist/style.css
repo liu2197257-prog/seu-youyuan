@@ -206,3 +206,17 @@ body.force-landscape #stage {
 .paper-cut-overlay { pointer-events: none; }
 .stage-label { margin: 12px 0 4px; font-size: 15px; color: #5a4b3a; letter-spacing: .08em; }
 .paper-button.is-done { opacity: .55; }
+
+/* 屏幕正中的一次浮现（汇合结论等） */
+.center-flash::before { content: ''; position: absolute; inset: -34% -14%; z-index: -1; background: radial-gradient(closest-side, rgba(250,243,226,.92), rgba(250,243,226,0)); }
+.center-flash { position: absolute; left: 50%; top: 50%; z-index: 30; max-width: 78%; text-align: center; font-family: "Songti SC","STSong",SimSun,serif; font-size: clamp(26px, 3.4vw, 44px); letter-spacing: .08em; line-height: 1.6; color: #2f2a22; text-shadow: 0 3px 18px rgba(248,240,222,.8), 0 1px 3px rgba(0,0,0,.28); pointer-events: none; animation: center-flash 3s ease both; }
+@keyframes center-flash { 0% { opacity: 0; transform: translate(-50%,-46%); } 16.7% { opacity: 1; transform: translate(-50%,-50%); } 83.3% { opacity: 1; transform: translate(-50%,-50%); } 100% { opacity: 0; transform: translate(-50%,-54%); } }
+
+.ceremony-book.is-current { border-color: #6d5836; background: #6d5836; color: #f6ecd2; }
+.ceremony-names { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.name-chip { font: inherit; padding: 8px 14px; border: 1px solid #a8946b; background: rgba(255,250,238,.5); color: #3f3628; cursor: pointer; }
+.name-chip:hover { background: rgba(255,250,238,.85); }
+.plaque-plate { pointer-events: none; }
+
+.cinematic-frame { animation: cinematic-frame 4s ease both; }
+@keyframes cinematic-frame { 0% { opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }

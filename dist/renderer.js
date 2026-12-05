@@ -21,6 +21,8 @@
     generation++;
     timers.forEach(clearTimeout); timers.clear();
     clearTimeout(toastTimer);
+    clearTimeout(flashTimer);
+    if (flashEl) { flashEl.remove(); flashEl = null; }
     if (dialogueResolve) { const resolve = dialogueResolve; dialogueResolve = null; resolve(false); }
     dialogueLines = []; $('dialogue').hidden = true;
     busy = false;
@@ -112,6 +114,20 @@
       $('interact-button').textContent = (typeof nearby === 'object' && nearby.verb) || '查看';
       $('interact-button').setAttribute('aria-label', name);
     }
+  }
+  let flashEl = null, flashTimer = null;
+  function flashCenter(text, duration) {
+    if (!text) return;
+    if (flashEl) { flashEl.remove(); flashEl = null; }
+    clearTimeout(flashTimer);
+    const stage = $('stage');
+    if (!stage) return;
+    flashEl = document.createElement('div');
+    flashEl.className = 'center-flash';
+    flashEl.textContent = text;
+    stage.appendChild(flashEl);
+    const el = flashEl;
+    flashTimer = setTimeout(() => { if (el.parentNode) el.remove(); if (flashEl === el) flashEl = null; }, duration || 3000);
   }
   function toast(message, duration) {
     clearTimeout(toastTimer);
@@ -220,7 +236,7 @@
     $('modal-backdrop').addEventListener('click', event => { if (event.target === $('modal-backdrop')) closeModal(false); });
   }
   global.PineRenderer = {
-    init, render, updatePlayer, renderInventory, toast, showDialogue, nextDialogue,
+    init, render, updatePlayer, renderInventory, toast, flashCenter, showDialogue, nextDialogue,
     openModal, closeModal, beginScene, cancelAsync, setBusy, wait, cinematic,
     transition, graft, closeCinematic, escape,
     get busy() { return busy; },

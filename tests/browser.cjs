@@ -426,6 +426,11 @@ async function main() {
     r = await act({ type: 'ENTER', scene: 'act1_library' });
     record('进入孟芳图书馆', r.changed && r.scene === 'act1_library');
     await shot('06-act1-library');
+    const lockBeforeFragment = await cdp.eval(`(async () => { PineGame.onAction({ action: 'OPEN_LIBRARY_LOCK' });
+      await new Promise(r => setTimeout(r, 260));
+      return { modal: !document.getElementById('modal-backdrop').hidden, toast: (document.getElementById('toast') || {}).textContent || '' }; })()`);
+    record('未取书页图纸时不会误开转盘（直接提示去取图纸）',
+      lockBeforeFragment.modal === false && /图纸/.test(lockBeforeFragment.toast), JSON.stringify(lockBeforeFragment));
     r = await act({ type: 'TAKE', item: 'drawingFragment1' });
     record('从书页取得第一片图纸', r.changed);
     r = await act({ type: 'PUZZLE', id: 'A1_LOCK', value: ['square', 'circle', 'triangle'] });
@@ -458,6 +463,13 @@ async function main() {
     })()`);
     record('UI 路径：三个图案转盘可操作并给出失败反馈', lockUI.opened && lockUI.rejectedOnWrong && !!lockUI.feedback, JSON.stringify(lockUI));
     record('UI 路径：正确图案顺序打开抽屉', lockUI.solved === true && lockUI.modalClosed === true, JSON.stringify(lockUI));
+    const lockAfterSolved = await cdp.eval(`(async () => {
+      const hasHotspot = !!document.querySelector('#scene [data-action="OPEN_LIBRARY_LOCK"]');
+      PineGame.onAction({ action: 'OPEN_LIBRARY_LOCK' });
+      await new Promise(r => setTimeout(r, 260));
+      return { hasHotspot, modal: !document.getElementById('modal-backdrop').hidden, toast: (document.getElementById('toast') || {}).textContent || '' }; })()`);
+    record('抽屉已开：热区消失、再点只说明已开过（不再误报顺序错）',
+      lockAfterSolved.hasHotspot === false && lockAfterSolved.modal === false && /已经打开/.test(lockAfterSolved.toast), JSON.stringify(lockAfterSolved));
     record('转盘第四档是图形星 ☆（不再是汉字「星」）', lockUI.starSymbol === '☆', JSON.stringify({ starSymbol: lockUI.starSymbol }));
 
     r = await act({ type: 'TAKE', item: 'drawingFragment2' });
@@ -691,17 +703,21 @@ async function main() {
     record('门槛6：三物证未集齐不能投射', r.rejected === true);
 
     r = await act({ type: 'ENTER', scene: 'act4_hall' });
-    record('进入大礼堂取物证①', r.changed);
+    record('进入大礼堂', r.changed);
     await shot('23-act4-hall');
-    r = await act({ type: 'PUZZLE', id: 'D1', value: { year: 2001, name: '沈立' } });
-    record('错误典礼年份被拒绝', r.rejected === true);
     r = await act({ type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } });
-    record('获得物证① 典礼记录', r.changed);
+    record('没有名册续页时不能猜典礼年份', r.rejected === true);
 
     r = await act({ type: 'ENTER', scene: 'act4_alumni' });
     r = await act({ type: 'PUZZLE', id: 'D2', value: { page: 'continuation', name: '沈立' } });
-    record('获得物证② 名册续页', r.changed);
+    record('获得物证① 名册续页', r.changed);
     await shot('24-act4-alumni');
+
+    r = await act({ type: 'ENTER', scene: 'act4_hall' });
+    r = await act({ type: 'PUZZLE', id: 'D1', value: { year: 2001, name: '沈立' } });
+    record('错误典礼年份被拒绝', r.rejected === true);
+    r = await act({ type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } });
+    record('获得物证② 典礼记录', r.changed);
 
     r = await act({ type: 'ENTER', scene: 'act4_frontyard' });
     r = await act({ type: 'PUZZLE', id: 'D3', value: { target: 'repairPlaque', name: '沈立' } });

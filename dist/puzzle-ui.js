@@ -37,7 +37,11 @@
       const value = local.dials.map(i=>symbolIds[i]);
       const result = send({type:'PUZZLE',id:'A1_LOCK',value});
       if (accepted(result)) { local.dials=null; PineRenderer.closeModal(true); toast('抽屉开了。里面还有一片图纸。'); }
-      else status('转盘轻轻回弹，顺序还不对。',true);
+      else {
+        const reason = (result.effects || []).map(e => e.reason).find(Boolean);
+        const reasons = { FRAGMENT_ONE_REQUIRED:'书页里还夹着一片图纸，先把它收起来。', ALREADY_COMPLETED:'抽屉已经开着了。', WRONG_SCENE:'这里用不上这个转盘。' };
+        status(reasons[reason] || '转盘轻轻回弹，顺序还不对。', true);
+      }
     });
   }
   function openBlueprint() {
@@ -155,7 +159,7 @@
       <p class="puzzle-status" id="converge-progress">已看 ${count}/4${missing.length?' · 还差：'+missing.join('、'):' · 可以放在一起看了'}</p>`, 'B3');
     bind('.memory-view','click',el=>{local.views.add(el.dataset.id);local.lastMemory=el.dataset.id;openConvergence();});
     bind('.clue','click',el=>{local.clues.add(el.dataset.id);openConvergence();});
-    bind('#combine-clues','click',()=>{const r=send({type:'PUZZLE',id:'B3',value:{note:'departureNote',trace:'repairTrace'}});if(accepted(r)){local={};PineRenderer.closeModal(true);toast('归来者手里，一直攥着一枚准备交给老师的零件。',3600);}});
+    bind('#combine-clues','click',()=>{const r=send({type:'PUZZLE',id:'B3',value:{note:'departureNote',trace:'repairTrace'}});if(accepted(r)){local={};PineRenderer.closeModal(true);PineRenderer.flashCenter((global.PineContent&&PineContent.dialogues.act2.building55&&PineContent.dialogues.act2.building55.conclusion)||'他并不是没有回来。只是回来得太晚了。',3000);toast('归来者手里，一直攥着一枚准备交给老师的零件。',3600);}});
   }
   function openDevice() {
     const chapter=ctx.state.chapter, installed=gears();
@@ -199,24 +203,70 @@
     bind('#seat-amber','click',()=>{const r=send({type:'USE',item:'amber',target:'amberSocket'});if(accepted(r))openDevice();else status('还缺少能带动刻针的结构。',true);});
     bind('#turn-device','click',()=>{const r=send({type:'ENGRAVE',act:chapter});if(accepted(r)){PineRenderer.closeModal(true);PineAudio.play('engrave');toast('刻针停下后，松针光迹亮了起来。',3000);}else status('手柄空转。齿轮、连接或记忆还没有准备好。',true);});
   }
+  function projectionDistance() { const p = local.projection; return p ? Math.hypot(p.x - 760, p.y - 300) : 0; }
+  function projectionStatusText() {
+    const p = local.projection; if (!p) return '';
+    const d = projectionDistance(), a = angleDiff(p.angle, 45);
+    if (d <= tolerance() && a <= 8) return '对上了。';
+    if (a > 8 && d > tolerance()) return `角度还差 ${a}°，位置还差 ${Math.round(d)}。`;
+    if (a > 8) return `位置对了，角度还差 ${a}°。`;
+    return `角度对了，位置还差 ${Math.round(d)}。`;
+  }
   function openProjection() {
-    local.projection=local.projection||{x:350,y:380,angle:0};
-    const p=local.projection;
-    openView('投射对位', `<p class="puzzle-instruction">拖动年轮珀移动投影，再用旋转按钮调整图样。位置与角度要同时重合。</p>
+    local.projection = local.projection || { x: 585, y: 470, angle: 0 };
+    const p = local.projection, solved = local.projectionSolved;
+    const target = `<g id="old-window-target" transform="translate(760 300) rotate(45)" opacity=".55">
+        <rect x="-130" y="-86" width="260" height="172" fill="#4e5b50" opacity=".22"/>
+        <path d="M-130-86H130V86H-130ZM-44-86V86M44-86V86M-130 0H130" fill="none" stroke="#3f4a42" stroke-width="9"/>
+        <path d="M-130-86H130V86H-130Z" fill="none" stroke="#d8c084" stroke-width="3" stroke-dasharray="9 7"/>
+      </g>`;
+    const piece = `<g id="projection-piece" data-drag="projection" class="draggable" transform="translate(${p.x} ${p.y}) rotate(${p.angle})">
+        <rect x="-130" y="-86" width="260" height="172" fill="#d8c084" opacity=".14"/>
+        <path d="M-130-86H130V86H-130ZM-44-86V86M44-86V86M-130 0H130" fill="none" stroke="#b6995e" stroke-width="7"/>
+        <g transform="translate(-150 84)"><path d="M-26 3Q-30-22-8-32Q16-36 30-14Q36 8 16 26Q-8 32-26 3Z" fill="#765b3b" stroke="#3e3328" stroke-width="4"/><ellipse cx="1" cy="-2" rx="15" ry="17" fill="none" stroke="#a88b56" stroke-width="2"/><path d="M-3 12Q-9-2 1-16Q10-2 6 12Z" fill="#342e26"/></g>
+      </g>`;
+    openView('投射对位', `<p class="puzzle-instruction">墙左侧是重建后的新窗格，右侧是它投下的旧窗影。把年轮珀投出的图样拖到旧窗影上，再用按钮转到 45°，位置和角度同时对上就会吸附。</p>
       <svg class="puzzle-svg" viewBox="0 0 1280 620"><rect width="1280" height="620" fill="#c8bfa8"/>
-        <g transform="translate(730 300) rotate(45)" opacity=".4" class="shadow-drift"><path d="M-170-110H170V110H-170ZM0-110V110M-170 0H170" fill="none" stroke="#49483c" stroke-width="13"/></g>
-        <g id="projection-piece" data-drag="projection" class="draggable" transform="translate(${p.x} ${p.y}) rotate(${p.angle})"><path d="M-170-110H170V110H-170ZM0-110V110M-170 0H170" fill="rgba(218,204,164,.22)" stroke="#8a7045" stroke-width="8"/><circle cx="-210" cy="140" r="42" fill="#765a38" stroke="#9b7e4f" stroke-width="5"/><path d="M-190 105l15 10-12 12" fill="#c7b995"/></g></svg>
-      <div class="control-row"><button class="paper-button rotate-projection" data-delta="-10">逆时针 10°</button><span id="projection-angle">${p.angle}°</span><button class="paper-button rotate-projection" data-delta="10">顺时针 10°</button><button class="paper-button" id="check-projection">观察重合处</button></div><p id="puzzle-status" class="puzzle-status">墙上的旧窗影保持 45°。</p>`, 'C1');
-    bind('.rotate-projection','click',el=>{local.projection.angle=(local.projection.angle+Number(el.dataset.delta)+360)%360;openProjection();});
-    bind('#check-projection','click',checkProjection);
+        <path d="M0 520H1280" stroke="#a69b83" stroke-width="4"/>
+        <g id="wall-new-window" transform="translate(255 250)">
+          <rect x="-170" y="-110" width="340" height="250" fill="#8c9a8c" stroke="#453d31" stroke-width="9"/>
+          <rect x="-150" y="-92" width="300" height="214" fill="#b7bda8" stroke="#5d6558" stroke-width="4"/>
+          <path d="M-75 -92V122M0 -92V122M75 -92V122M-150 15H150" stroke="#5b675c" stroke-width="7"/>
+          <text x="0" y="168" text-anchor="middle" font-size="17" fill="#4a4336" font-family="SimSun,serif">重建后的新窗格</text>
+        </g>
+        ${target}
+        <text x="760" y="118" text-anchor="middle" font-size="17" fill="#6b5f4b" font-family="SimSun,serif">墙上的旧窗影（目标：45°）</text>
+        ${piece}
+      </svg>
+      <div class="control-row"><button class="paper-button rotate-projection" data-delta="-10" ${solved?'disabled':''}>逆时针 10°</button><span id="projection-angle">${p.angle}°</span><button class="paper-button rotate-projection" data-delta="10" ${solved?'disabled':''}>顺时针 10°</button></div>
+      <p id="puzzle-status" class="puzzle-status">${solved ? '对上了。' : projectionStatusText()}</p>`, 'C1');
+    bind('.rotate-projection','click',el=>{
+      if (local.projectionSolved) return;
+      local.projection.angle = (local.projection.angle + Number(el.dataset.delta) + 360) % 360;
+      openProjection(); checkProjection();
+    });
+  }
+  function finishProjection() {
+    if (local.projectionSent) return;
+    local.projectionSent = true;
+    PineRenderer.closeModal(true);
+    const r = send({ type: 'PUZZLE', id: 'C1', value: { x: 220, y: 140, angle: 45 } });
+    if (accepted(r)) { local.projection = null; local.projectionSolved = false; local.projectionSent = false; PineAudio.play('graft'); toast('差异显形了。教案上抄着同一个改法。', 3400); }
+    else { local.projectionSent = false; PineRenderer.toast('投影还没有对上。'); }
   }
   function checkProjection() {
-    const p=local.projection;
-    const aligned=Math.hypot(p.x-730,p.y-300)<=tolerance()&&angleDiff(p.angle,45)<=8;
-    const value=aligned?{x:220,y:140,angle:45}:{x:p.x,y:p.y,angle:p.angle};
-    const r=send({type:'PUZZLE',id:'C1',value});
-    if(accepted(r)){local.projection=null;PineRenderer.closeModal(true);toast('差异显形了。教案上抄着同一个改法。',3400);}
-    else status(angleDiff(p.angle,45)>8?'位置接近了，但角度还没有对齐。':'投影仍有偏移。',true);
+    const p = local.projection; if (!p || local.projectionSolved) return;
+    if (projectionDistance() <= tolerance() && angleDiff(p.angle, 45) <= 8) {
+      local.projectionSolved = true;
+      local.projection.x = 760; local.projection.y = 300; local.projection.angle = 45;
+      const el = $('projection-piece');
+      if (el) el.setAttribute('transform', 'translate(760 300) rotate(45)');
+      document.querySelectorAll('.rotate-projection').forEach(b => b.disabled = true);
+      const st = $('puzzle-status'); if (st) st.textContent = '对上了。';
+      setTimeout(finishProjection, 600);
+    } else {
+      const st = $('puzzle-status'); if (st) st.textContent = projectionStatusText();
+    }
   }
   function openAlumniStep(data) {
     const step=data.step||'wall';
@@ -275,17 +325,28 @@
   function openEvidence(data) {
     const id=data.id;
     if(id==='ceremony'){
-      local.ceremonyYear=local.ceremonyYear||null;
-      openView('最后一排 · 典礼册',`<p>年轮珀贴近后，属于沈立毕业那年的字显了出来。</p><div class="control-row">${[2000,2001,2002].map(y=>`<button class="paper-button ceremony-year" data-year="${y}">${y} 年</button>`).join('')}</div>${local.ceremonyYear===2002?'<div class="document-paper">二〇〇二年典礼记录<br><br>最后一排座席名单<br>……<br><strong>沈立</strong></div><div class="control-row"><button class="paper-button" id="record-ceremony">翻到名字</button></div>':'<p id="puzzle-status">选择一册，让纸页显影。</p>'}`,'D1');
-      bind('.ceremony-year','click',el=>{local.ceremonyYear=Number(el.dataset.year);openEvidence({id});});
-      bind('#record-ceremony','click',()=>{const r=send({type:'PUZZLE',id:'D1',value:{year:2002,name:'沈立'}});if(accepted(r))PineRenderer.closeModal(true);});
+      const books=[
+        { year:1999, names:['王建国','李慧兰','周明远','陈立群','赵春生','孙文博'] },
+        { year:2000, names:['张启明','刘玉珍','吴海峰','郑晓东','马文静','高志远'] },
+        { year:2001, names:['何秀英','林国栋','徐子航','朱文华','胡亚楠','邓永强'] },
+        { year:2002, names:['钱敏','沈立','许文轩','曹俊','严雪梅','罗建'] }
+      ];
+      const current=books.find(b=>b.year===local.ceremonyYear);
+      openView('最后一排 · 典礼册', `<p class="puzzle-instruction">名册续页上盖着「二〇〇二」的戳。最后一排摆着四年的典礼册，逐年翻一翻，在名单里找沈立。</p>
+        <div class="control-row">${books.map(b=>`<button class="paper-button ceremony-book${local.ceremonyYear===b.year?' is-current':''}" data-year="${b.year}">${b.year} 年</button>`).join('')}</div>
+        ${current?`<div class="document-paper"><p><strong>${current.year} 年典礼记录 · 最后一排座席</strong></p><div class="ceremony-names">${current.names.map(n=>`<button class="name-chip" data-name="${n}">${n}</button>`).join('')}</div></div>`:'<p>先翻开某一年的典礼册。</p>'}
+        <p id="puzzle-status" class="puzzle-status">${local.ceremonyStatus||''}</p>`, 'D1');
+      bind('.ceremony-book','click',el=>{local.ceremonyYear=Number(el.dataset.year);local.ceremonyStatus='';openEvidence({id});});
+      bind('.name-chip','click',el=>{
+        const name=el.dataset.name;
+        if(name!=='沈立'){local.ceremonyStatus='这一届没有沈立。';openEvidence({id});return;}
+        const r=send({type:'PUZZLE',id:'D1',value:{year:2002,name:'沈立'}});
+        if(accepted(r)){local={};PineRenderer.closeModal(true);toast('典礼记录上，是沈立的名字。',3200);}
+      });
     } else if(id==='roster'){
       local.rosterPage=local.rosterPage||1;
       openView('名册续页',`<div class="document-paper">${local.rosterPage<3?'课堂记录与返校签名<br><br>……<br>这一页还没有沈立。':'续页<br><br>刘长睿<br>……<br>……<br><strong>沈立</strong><br><span class="evidence-stamp">二〇〇二</span>'}</div><div class="control-row"><button class="paper-button" id="roster-next">${local.rosterPage<3?'往后翻':'记录这个签名'}</button></div>`,'D2');
       bind('#roster-next','click',()=>{if(local.rosterPage<3){local.rosterPage++;openEvidence({id});}else{const r=send({type:'PUZZLE',id:'D2',value:{page:'continuation',name:'沈立'}});if(accepted(r))PineRenderer.closeModal(true);}});
-    } else {
-      local.plaque=local.plaque||{x:280,y:390};
-      openView('新修缮痕迹 · 施工铭牌',`<p class="puzzle-instruction">拖动年轮珀，照亮新修缮痕迹旁的铭牌。</p><svg class="puzzle-svg" viewBox="0 0 1100 560"><rect width="1100" height="560" fill="#bcb49c"/><path d="M500 80L580 480M540 100L650 430" stroke="#7b6d53" stroke-width="15"/><rect x="650" y="250" width="240" height="140" fill="#6f6754" stroke="#453f33" stroke-width="6"/><text x="770" y="330" text-anchor="middle" fill="#39382f" font-size="30">沈　立</text><g id="plaque-amber" data-drag="plaque" class="draggable" transform="translate(${local.plaque.x} ${local.plaque.y})">${PineArt.amber(ctx.state.amber||{},{x:0,y:0,scale:.8})}</g></svg><p id="puzzle-status">铭牌上的字太暗，还看不清。</p>`,'D3');
     }
   }
   function open(action,data) {
@@ -314,9 +375,13 @@
         else{piece.setAttribute('transform','translate(850 170)');status('碎片弹回原位。',true);}
       }
     } else if(data.id==='projection'&&active==='C1'){
-      local.projection.x=Math.max(180,Math.min(1100,350+data.dx));local.projection.y=Math.max(130,Math.min(500,380+data.dy));
+      if(local.projectionSolved)return;
+      if(data.phase==='start'){local.projectionStart={x:local.projection.x,y:local.projection.y};return;}
+      const base=local.projectionStart||{x:350,y:400};
+      local.projection.x=Math.max(80,Math.min(1200,base.x+data.dx));local.projection.y=Math.max(120,Math.min(560,base.y+data.dy));
       const piece=$('projection-piece');if(piece)piece.setAttribute('transform',`translate(${local.projection.x} ${local.projection.y}) rotate(${local.projection.angle})`);
-      if(data.phase==='end')checkProjection();
+      if(data.phase==='end'){local.projectionStart=null;checkProjection();}
+      else {const st=$('puzzle-status');if(st)st.textContent=projectionStatusText();}
     } else if(data.id==='graft'&&active==='GRAFT'){
       local.graftAngle=(Math.atan2(data.y-280,data.x-520)*180/Math.PI+450)%360;
       const ring=document.querySelector('#graft-ring .ring-turn');

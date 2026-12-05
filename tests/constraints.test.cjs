@@ -45,7 +45,7 @@ test('forbidden comfort and theme-summary prose is absent', () => {
   }
   assert.doesNotMatch(source, /[「“'"]我等你[」”'"]/);
   assert.ok(source.includes('六朝松下见证的下一个故事，就由我们这一代SEUer书写'));
-  assert.ok(source.includes('这次，换我等你们。'));
+  assert.ok(source.includes('真的很优秀呢，江山代有才人出，我也没什么遗憾了。'));
 });
 
 test('cross-era sound clue and disputed years are used correctly', () => {

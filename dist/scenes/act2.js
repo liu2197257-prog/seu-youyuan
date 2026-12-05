@@ -302,7 +302,6 @@
       <path d="M-18-8L6-19L24-1L14 23L-12 19Z" fill="#a18a60" stroke="#45382a" stroke-width="4"/>
       <circle cx="3" cy="2" r="6" fill="#514330"/>
     </g>` : '';
-    const conclusion = converged ? U.caption('他并不是没有回来。只是回来得太晚了。', 489, 594, { size: 19, fill: '#4c4134' }) : '';
     const hotspots = U.hotspot('firstFragment', '时间片段：提行李经过', 281, 202, 179, 250, 'SHOW_DOCUMENT', { id: 'timeFragmentDeparture' }) +
       U.hotspot('laterFragment', '时间片段：多年后归来', 693, 202, 176, 250, 'SHOW_DOCUMENT', { id: 'timeFragmentReturn' }) +
       U.hotspot('convergence', '对照离校字条与修补痕迹', 431, 480, 285, 93, 'OPEN_CONVERGENCE') +
@@ -339,7 +338,7 @@
           <rect x="700" y="128" width="155" height="42" fill="#4b4539" opacity=".9"/>
           ${U.caption('多年后', 777, 157, { size: 23, fill: '#ddd0af' })}
           ${U.caption('归来时', 777, 475, { size: 18, fill: '#d2c7a9' })}</g>
-        ${conclusion}`,
+        `,
       character: ''
     });
   }
@@ -350,13 +349,16 @@
     const grafted = flag(state, ['act2Grafted', 'secondRingGrafted']) || (state.amber && state.amber.grafted >= 2);
     const keeperX = grafted ? 855 : grafting ? 825 : 925;
     const keeperPose = grafting ? 'reach' : 'lowered';
-    const keeper = PineArt.keeper({ x: keeperX, y: 453, scale: 1.06, opacity: .76, pose: keeperPose, className: grafting ? 'ink-shiver' : 'quiet-pulse' });
-    const identityShadow = grafting ? `<g id="young-student-in-trunk" class="memory-figure" transform="translate(619 350)" opacity=".46">
-      <path d="M-45 161Q-48 57-15 36H18Q48 65 47 161Z" fill="#687370" stroke="#3e4845" stroke-width="5"/>
-      <path d="M-19 28Q-24-15 4-24Q32-14 28 23L14 40H-8Z" fill="#8e8876" stroke="#47473e" stroke-width="4"/>
-      <path d="M-22-1Q-15-28 9-27Q30-20 33-1" fill="#434a45"/>
-      <path d="M-30 70L-95 16M35 72L91 18" stroke="#687370" stroke-width="17" stroke-linecap="round"/>
-      <path d="M-23 158L-38 234M27 158L42 234" stroke="#606d69" stroke-width="18"/>
+    const keeper = PineArt.keeper({ x: keeperX, y: 453, scale: 1.06, opacity: .76, pose: keeperPose, className: 'quiet-pulse' });
+    const converged = U.flag(state, ['b55United', 'convergenceComplete']) || Boolean(state.act && state.act.steps && state.act.steps.b3);
+    // 汇合之后，裂口旁站着一个更小、无脸、抬头看树的学生影（与守忆者同一套墨影语言）
+    const identityShadow = converged ? `<g id="young-student-in-trunk" class="memory-figure" transform="translate(686 592) scale(.55)" opacity=".45">
+      <path d="M-30 0Q-34-42-14-58Q-4-64 4-62Q26-56 30-38Q33-18 32 0Z" fill="#4a453e" stroke="#2f2b25" stroke-width="4"/>
+      <path d="M-27-60Q-31-84-6-92Q22-86 24-62Q18-46 6-44Q-12-46-27-60Z" fill="#3c3832" stroke="#2f2b25" stroke-width="3.4"/>
+      <path d="M-26-88Q-30-108-8-118Q16-114 20-94" fill="#3c3832" stroke="#2f2b25" stroke-width="3.2"/>
+      <path d="M-27-58L-40-30M29-58L42-32" stroke="#4a453e" stroke-width="9" stroke-linecap="round"/>
+      <path d="M-40-30L-44-6M42-32L46-8" stroke="#4a453e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-32 0Q-36 20-26 34Q0 42 26 34Q36 20 32 0" fill="none" stroke="#3f3a33" stroke-width="5" stroke-linecap="round"/>
     </g>` : '';
     const treeArt = PineArt.pine({ status: 'restoring', grafted: grafted ? 2 : 1 }, {
       x: 600, y: 354, scale: 1.52, era: 'act2'

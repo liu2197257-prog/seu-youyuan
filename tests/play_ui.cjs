@@ -166,7 +166,8 @@ function check(name, ok, detail) {
 
     async function enterBuilding(x, y, expectScene, label) {
       await ev(`__ui.walkTo(${x},${y})`);
-      const near = await ev('!!PineGame.runtime.nearby');
+      await sleep(260);
+  const near = await ev('!!PineGame.runtime.nearby');
       if (!near) { check(label + '：走到入口出现交互目标', false, await ev('__ui.labels()')); return false; }
       await ev(`document.getElementById('interact-button').click()`);
       await sleep(350); await idle();
@@ -417,21 +418,20 @@ function check(name, ok, detail) {
 
     // ================= 第三章 =================
     await backToMap('act3_map', '接合后回到 1988 地图');
-    await enterBuilding(250, 215, 'act3_frontyard', '前工院');
+    await enterBuilding(270, 470, 'act3_frontyard', '前工院');
     r = await click('投射图样并对齐旧窗影');
     check('打开投射对位', await ev('__ui.modalOpen()'), { r, labels: await ev('__ui.labels()') });
     if (await ev('__ui.modalOpen()')) {
-      await ev(`__ui.drag('#projection-piece',380,-80)`);
-      for (let i = 0; i < 4; i++) await clickButton('顺时针');
-      await clickButton('观察重合处');
-      await sleep(400);
+      await ev(`__ui.drag('#projection-piece',175,-170)`);
+      for (let i = 0; i < 5; i++) await clickButton('顺时针');
+      await sleep(1000);
     }
     s = await snap();
     check('前工院完成', s.act.completed.frontyard === true, { act: s.act, status: await ev('__ui.status()') });
     if (await ev('__ui.modalOpen()')) await closeModal();
     await backToMap('act3_map', '前工院可返回地图');
 
-    await enterBuilding(1000, 195, 'act3_alumni', '校友会堂');
+    await enterBuilding(1000, 470, 'act3_alumni', '校友会堂');
     for (const name of ['查看返校纪念墙', '查看 1959 年学生名册', '查看周老师的教案', '把 1959 年记忆投到教案上', '完全展开随身携带的折信']) {
       const rr = await click(name);
       check('会堂步骤: ' + name, rr.ok, { rr, labels: await ev('__ui.labels()') });
@@ -482,14 +482,7 @@ function check(name, ok, detail) {
     await backToMap('act4_map', '2002 树前可返回地图');
     await enterBuilding(245, 205, 'act4_hall', '2002 大礼堂');
     r = await click('查看最后一排不同年份的典礼册');
-    check('打开典礼册', await ev('__ui.modalOpen()'), r);
-    check('选择 2002', (await clickButton('2002')).ok, await ev('__ui.buttons()'));
-    await sleep(250);
-    check('翻到名字', (await clickButton('翻到名字')).ok, await ev('__ui.buttons()'));
-    await sleep(350); await idle();
-    s = await snap();
-    check('获得物证①', s.act.evidence.includes('ceremonyRecord'), s.act.evidence);
-    if (await ev('__ui.modalOpen()')) await closeModal();
+    check('先来大礼堂会被要求先看名册', !(await ev('__ui.modalOpen()')) && /名册|校友会堂/.test(await ev(`(document.getElementById('toast')||{}).textContent||''`)), { r, toast: await ev(`(document.getElementById('toast')||{}).textContent||''`) });
     await backToMap('act4_map', '大礼堂可返回地图');
 
     await enterBuilding(1000, 195, 'act4_alumni', '2002 校友会堂');
@@ -500,18 +493,30 @@ function check(name, ok, detail) {
     const recR = await clickButton('记录这个签名');
     await sleep(350); await idle();
     s = await snap();
-    check('获得物证②', s.act.evidence.includes('rosterContinuation'), { recR, act: s.act.evidence, buttons: await ev('__ui.buttons()') });
+    check('获得物证① 名册续页', s.act.evidence.includes('rosterContinuation'), { recR, act: s.act.evidence, buttons: await ev('__ui.buttons()') });
     if (await ev('__ui.modalOpen()')) await closeModal();
     await backToMap('act4_map', '校友会堂可返回地图');
 
-    await enterBuilding(250, 490, 'act4_frontyard', '2002 前工院');
-    r = await click('用年轮珀照亮新修缮痕迹旁的铭牌');
-    check('打开铭牌', await ev('__ui.modalOpen()'), r);
-    r = await ev(`__ui.drag('#plaque-amber',490,-70)`);
-    await sleep(450);
+    await enterBuilding(245, 205, 'act4_hall', '2002 大礼堂');
+    r = await click('查看最后一排不同年份的典礼册');
+    check('打开典礼册', await ev('__ui.modalOpen()'), r);
+    check('翻开 2002 年那册', (await clickButton('2002 年')).ok, await ev('__ui.buttons()'));
+    await sleep(220);
+    check('点错名字有反馈', (await clickButton('钱敏')).ok);
+    await sleep(220);
+    check('这一届没有沈立', /没有沈立/.test(await ev(`(document.getElementById('puzzle-status')||{}).textContent||''`)));
+    check('在名单里点沈立', (await clickButton('沈立')).ok);
+    await sleep(400); await idle();
     s = await snap();
-    check('获得物证③', s.act.evidence.includes('repairPlaque'), { r, act: s.act.evidence, status: await ev('__ui.status()') });
+    check('获得物证② 典礼记录', s.act.evidence.includes('ceremonyRecord'), s.act.evidence);
     if (await ev('__ui.modalOpen()')) await closeModal();
+    await backToMap('act4_map', '大礼堂可返回地图');
+
+    await enterBuilding(250, 490, 'act4_frontyard', '2002 前工院');
+    r = await ev(`__ui.drag('#plaque-amber',870,-317)`);
+    await sleep(1500);
+    s = await snap();
+    check('获得物证③ 修缮铭牌', s.act.evidence.includes('repairPlaque'), { r, act: s.act.evidence });
     await backToMap('act4_map', '前工院可返回地图');
 
     await enterBuilding(1000, 480, 'act4_memorial', '吴健雄纪念馆');

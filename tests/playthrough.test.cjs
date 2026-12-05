@@ -134,10 +134,10 @@ function playthrough(act1Order, act2Order) {
   run([
     { type: 'ENTER', scene: 'act4_frontyard' },
     { type: 'PUZZLE', id: 'D3', value: { target: 'repairPlaque', name: '沈立' } },
-    { type: 'ENTER', scene: 'act4_hall' },
-    { type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } },
     { type: 'ENTER', scene: 'act4_alumni' },
     { type: 'PUZZLE', id: 'D2', value: { page: 'continuation', name: '沈立' } },
+    { type: 'ENTER', scene: 'act4_hall' },
+    { type: 'PUZZLE', id: 'D1', value: { year: 2002, name: '沈立' } },
     { type: 'ENTER', scene: 'act4_tree' }
   ]);
   assert.deepEqual([...state.act.evidence].sort(), ['ceremonyRecord', 'repairPlaque', 'rosterContinuation']);

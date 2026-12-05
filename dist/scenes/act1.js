@@ -122,7 +122,7 @@
         U.hotspot('loanCard', '查看借阅卡', 100, 375, 295, 112, 'SHOW_DOCUMENT', { id: 'loanCard' }) +
         U.hotspot('libraryBook', '查看反复翻回同一页的书', 495, 355, 180, 120, 'OPEN_BLUEPRINT') +
         (bookOpen && !hasFirst ? U.hotspot('blueprintFragment1', '取得第一片图纸', 690, 360, 130, 115, 'TAKE', { item: 'blueprintFragment1' }) : '') +
-        U.hotspot('libraryLock', '检查抽屉的三个图案转盘', 500, 500, 180, 90, 'OPEN_LIBRARY_LOCK') +
+        (drawerOpen ? '' : U.hotspot('libraryLock', '检查抽屉的三个图案转盘', 500, 500, 180, 90, 'OPEN_LIBRARY_LOCK')) +
         (drawerOpen && !hasSecond ? U.hotspot('blueprintFragment2', '取得第二片图纸', 700, 500, 140, 90, 'TAKE', { item: 'blueprintFragment2' }) : '') +
         U.hotspot('draftingRack', '使用描图架', 920, 155, 250, 290, 'OPEN_DRAFT') +
         (solved && !gearGone ? U.hotspot('windowGear', '取得窗格纹齿轮', 950, 480, 160, 115, 'TAKE', { item: 'windowGear' }) : '') +
