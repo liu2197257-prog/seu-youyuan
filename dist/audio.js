@@ -78,6 +78,103 @@
       default: tone(180, .15, { volume: .08 });
     }
   }
+
+  /* 《欢乐颂》主题（贝多芬，旋律属公有领域）：古琴/筝拨弦 + 低音垫，四幕变奏。 */
+  const MUSIC_MELODY = [
+    [66,1],[66,1],[67,1],[69,1],
+    [69,1],[67,1],[66,1],[64,1],
+    [62,1],[62,1],[64,1],[66,1],
+    [66,1],[64,3],
+    [66,1],[66,1],[67,1],[69,1],
+    [69,1],[67,1],[66,1],[64,1],
+    [62,1],[62,1],[64,1],[66,1],
+    [64,1],[62,3]
+  ];
+  const MUSIC_ERAS = {
+    prologue: { tempo: 58, transpose: 0, lp: 1500, q: .7, pluck: .11, pad: .028 },
+    '1933':   { tempo: 66, transpose: -7, lp: 1300, q: .8, pluck: .12, pad: .030 },
+    '1959':   { tempo: 76, transpose: 0, lp: 2400, q: .6, pluck: .11, pad: .026 },
+    '1988':   { tempo: 84, transpose: 5, lp: 3000, q: .5, pluck: .10, pad: .024 },
+    '2002':   { tempo: 60, transpose: -5, lp: 1700, q: .7, pluck: .12, pad: .030 },
+    epilogue: { tempo: 54, transpose: 0, lp: 1400, q: .7, pluck: .10, pad: .030 }
+  };
+  const MUSIC_LEVEL = .5;
+  let musicBus = null, musicTimer = null, musicStep = 0, musicNext = 0, musicEra = 'prologue', musicParams = MUSIC_ERAS.prologue;
+
+  function midiFrequency(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+  function musicPluck(freq, when, seconds, volume) {
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(.0001, when);
+    gain.gain.exponentialRampToValueAtTime(volume, when + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, when + seconds);
+    const body = context.createOscillator(); body.type = 'triangle';
+    body.frequency.setValueAtTime(freq * 1.006, when);
+    body.frequency.exponentialRampToValueAtTime(freq, when + .09);
+    const overtone = context.createOscillator(); overtone.type = 'sine'; overtone.frequency.value = freq * 2.004;
+    const overtoneGain = context.createGain(); overtoneGain.gain.value = .2;
+    const filter = context.createBiquadFilter(); filter.type = 'lowpass';
+    filter.frequency.value = musicParams.lp; filter.Q.value = musicParams.q;
+    body.connect(gain); overtone.connect(overtoneGain); overtoneGain.connect(gain);
+    gain.connect(filter); filter.connect(musicBus);
+    body.start(when); overtone.start(when);
+    body.stop(when + seconds + .05); overtone.stop(when + seconds + .05);
+  }
+  function musicPad(when, seconds) {
+    const root = midiFrequency(38 + musicParams.transpose);
+    [root, root * 1.5].forEach((freq, index) => {
+      const osc = context.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(.0001, when);
+      gain.gain.linearRampToValueAtTime(musicParams.pad * (index ? .5 : 1), when + seconds * .3);
+      gain.gain.linearRampToValueAtTime(.0001, when + seconds * 1.05);
+      osc.connect(gain); gain.connect(musicBus);
+      osc.start(when); osc.stop(when + seconds * 1.1);
+    });
+  }
+  function musicTick() {
+    if (!musicBus || !musicParams) return;
+    const now = context.currentTime;
+    while (musicNext < now + .45) {
+      const entry = MUSIC_MELODY[musicStep % MUSIC_MELODY.length];
+      const seconds = entry[1] * 60 / musicParams.tempo;
+      if (entry[0]) musicPluck(midiFrequency(entry[0] + musicParams.transpose), musicNext, Math.min(seconds * 1.7, 2.4), musicParams.pluck);
+      if (musicStep % 8 === 0) musicPad(musicNext, seconds * 8);
+      musicNext += seconds;
+      musicStep += 1;
+    }
+  }
+  function startMusic() {
+    if (!enabled || !ensure() || musicBus) return;
+    musicBus = context.createGain();
+    musicBus.gain.setValueAtTime(.0001, context.currentTime);
+    musicBus.gain.linearRampToValueAtTime(MUSIC_LEVEL, context.currentTime + 1.8);
+    musicBus.connect(master);
+    musicParams = MUSIC_ERAS[musicEra] || MUSIC_ERAS.prologue;
+    musicStep = 0; musicNext = context.currentTime + .25;
+    musicTimer = setInterval(musicTick, 220);
+    musicTick();
+  }
+  function stopMusic() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    if (!musicBus) return;
+    const bus = musicBus; musicBus = null;
+    try { bus.gain.cancelScheduledValues(context.currentTime); bus.gain.setTargetAtTime(.0001, context.currentTime, .12); } catch (_) {}
+    setTimeout(() => { try { bus.disconnect(); } catch (_) {} }, 600);
+  }
+  function setMusicEra(era) {
+    if (!era || era === musicEra) return;
+    musicEra = era;
+    if (!musicBus) { if (enabled) startMusic(); return; }
+    try {
+      musicBus.gain.cancelScheduledValues(context.currentTime);
+      musicBus.gain.setTargetAtTime(MUSIC_LEVEL * .12, context.currentTime, .2);
+    } catch (_) {}
+    musicParams = MUSIC_ERAS[era] || MUSIC_ERAS.prologue;
+    setTimeout(() => {
+      if (!musicBus) return;
+      try { musicBus.gain.setTargetAtTime(MUSIC_LEVEL, context.currentTime, .4); } catch (_) {}
+    }, 500);
+  }
   function startAmbient() {
     if (!enabled || ambient || !ensure()) return;
     const seconds = 3, length = context.sampleRate * seconds;
@@ -95,15 +192,17 @@
     if (!enabled) {
       if (!ensure()) return false;
       try { await context.resume(); } catch (_) { return false; }
-      enabled = true; master.gain.value = .22;
+      enabled = true; master.gain.value = .22; startMusic();
     } else {
-      enabled = false; stopAll();
+      enabled = false; stopAll(); stopMusic();
       if (context) { try { await context.suspend(); } catch (_) {} }
     }
     return enabled;
   }
   global.PineAudio = {
-    toggle, play, stopAll, stopAmbient, fourNotes,
+    toggle, play, stopAll, stopAmbient, stopMusic, fourNotes, setMusicEra,
+    get musicEra() { return musicEra; },
+    get musicPlaying() { return !!musicBus; },
     get enabled() { return enabled; },
     notes: notes.slice()
   };

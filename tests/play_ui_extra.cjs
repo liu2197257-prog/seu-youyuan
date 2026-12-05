@@ -115,10 +115,12 @@ const check = (name, ok, detail) => {
 
     // 声音开关不应抛错
     await ev(`document.getElementById('audio-button').click()`);
-    await sleep(250);
+    await sleep(400);
     check('声音开关可切换', (await ev(`document.getElementById('audio-button').textContent`)).includes('声'));
+    check('开启声音后背景音乐开始播放', await ev(`PineAudio.musicPlaying === true`), await ev(`({ playing: PineAudio.musicPlaying, era: PineAudio.musicEra })`));
     await ev(`document.getElementById('audio-button').click()`);
-    await sleep(200);
+    await sleep(300);
+    check('关闭声音后背景音乐停止', await ev(`PineAudio.musicPlaying === false`));
 
     // 错误答案反馈：抽屉错序（先按流程拿到书页图纸，抽屉才会可开）
     await ev(`PineGame.dispatch({type:'TAKE',item:'drawingFragment1'})`);

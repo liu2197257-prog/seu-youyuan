@@ -49,6 +49,7 @@
       if (sceneIsMap()) runtime.player = state.scene === 'prologue_campus' ? { x: 430, y: 640 } : { x: 640, y: 620 };
     }
     if (runtime.selectedItem && !(state.inventory || []).includes(runtime.selectedItem)) runtime.selectedItem = null;
+    if (global.PineAudio && global.PineAudio.setMusicEra) PineAudio.setMusicEra(state.era);
     PineRenderer.render(state, runtime);
     updateBackButton();
     processEffects(result.effects || [], action, previous).catch(error => { console.error(error); PineRenderer.toast('演出已安全停止，可以继续操作。'); });
@@ -376,7 +377,7 @@
     PineRenderer.openModal('从头开始？','<p>这次走过的路不会留下存档。</p><div class="control-row"><button class="paper-button" data-action="CONFIRM_RESTART">从头开始</button><button class="paper-button secondary" data-action="CLOSE_MODAL">留在这里</button></div>');
   }
   function restart() {
-    PineRenderer.beginScene(); PineAudio.stopAll();
+    PineRenderer.beginScene(); PineAudio.stopAll(); PineAudio.stopMusic();
     state = PineState.createInitialState(); runtime = { player:{x:430,y:640}, move:{x:0,y:0}, nearby:null, selectedItem:null, prologueMode:'camera', letterCamera:false };
     noteAttempt = []; hintLevels = {}; visitedScenes.clear(); visitedScenes.add(state.scene);
     PineRenderer.render(state,runtime); updateBackButton(); processIntro();
