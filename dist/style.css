@@ -220,3 +220,8 @@ body.force-landscape #stage {
 
 .cinematic-frame { animation: cinematic-frame 4s ease both; }
 @keyframes cinematic-frame { 0% { opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 竖握兜底时，提示固定在屏幕顶部，不随画布旋转 */
+.force-hint { display: none; position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 80; padding: 10px 16px; border: 1px solid #82745b; border-radius: 4px; background: rgba(39,36,29,.95); color: #e3dbc7; font: inherit; font-size: 14px; line-height: 1.4; white-space: nowrap; }
+body.force-landscape .force-hint { display: block; }
+@media (orientation: landscape) { .force-hint { display: none !important; } }

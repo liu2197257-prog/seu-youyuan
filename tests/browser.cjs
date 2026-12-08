@@ -837,6 +837,12 @@ async function main() {
     record('横屏兜底后仍为 16:9 且热区可命中',
       ratioOk(afterRotate.w, afterRotate.h) && afterRotate.hitOk !== false, JSON.stringify(afterRotate));
     record('横屏兜底后隐藏提示', afterRotate.noticeHidden === true, JSON.stringify(afterRotate));
+  const hintInfo = await cdp.eval(`(() => { const h = document.getElementById('force-hint'); const r = h.getBoundingClientRect(); return { display: getComputedStyle(h).display, top: Math.round(r.top), width: Math.round(r.width) }; })()`);
+  record('兜底旋转后顶部有常立可点的「横过来」提示', hintInfo.display === 'block' && hintInfo.top < 80 && hintInfo.width > 0, JSON.stringify(hintInfo));
+  await cdp.eval(`document.getElementById('force-hint').click()`);
+  await sleep(320);
+  const hintExit = await cdp.eval(`({ forced: PineGame.landscapeForced, cls: document.body.classList.contains('force-landscape'), notice: getComputedStyle(document.getElementById('rotate-button')).display })`);
+  record('点提示可恢复竖屏并重新出现横屏入口', hintExit.forced === false && hintExit.cls === false && hintExit.notice === 'block', JSON.stringify(hintExit));
     await cdp.send('Emulation.clearDeviceMetricsOverride');
     await sleep(300);
     const restored = await cdp.eval(`({ forced: PineGame.landscapeForced, cls: document.body.classList.contains('force-landscape') })`);

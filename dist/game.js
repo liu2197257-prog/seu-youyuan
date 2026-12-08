@@ -561,7 +561,7 @@
   }
   /* 横屏：先尝试全屏 + 方向锁定；手机禁用旋转或不支持时，整体旋转画布兜底。 */
   function isPortrait() {
-    if (window.matchMedia) return window.matchMedia('(orientation: portrait)').matches;
+    // 以视口形状为准：部分 Android / WebView 在锁屏或全屏切换后会误报 orientation。
     return window.innerHeight > window.innerWidth;
   }
   function applyLandscape() {
@@ -591,6 +591,12 @@
     applyLandscape();
     return orientationLocked;
   }
+  function exitLandscape() {
+    forceRequested = false;
+    orientationLocked = false;
+    if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(() => {}); }
+    applyLandscape();
+  }
   function setupOrientation() {
     const onChange = () => {
       if (!isPortrait()) { orientationLocked = false; forceRequested = false; }
@@ -606,13 +612,16 @@
     if (window.screen && screen.orientation && screen.orientation.addEventListener) {
       screen.orientation.addEventListener('change', onChange);
     }
+    const forceHint = $('force-hint');
+    if (forceHint) forceHint.addEventListener('click', exitLandscape);
     $('rotate-button').addEventListener('click', async () => {
       forceRequested = true;
       await requestLandscape();
       if (!orientationLocked) {
         forceRequested = true;
         applyLandscape();
-        PineRenderer.toast('把手机横过来，画面已转正。', 3200);
+        // 全屏 / 方向切换是异步的，稍后再校一次，避免误判成横屏而漏掉旋转
+        setTimeout(applyLandscape, 320);
       }
     });
     applyLandscape();
