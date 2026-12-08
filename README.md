@@ -1,97 +1,59 @@
-# 六朝松 · 东南大学游园游戏
+# 六朝松 · 最后一排
 
-一款关于东南大学四牌楼校史的二维点击解谜游戏。玩家带着一枚「年轮珀」穿过四个历史时期，
-替留在六朝松里的记忆投影，找回他一生都没看懂的位置。
+东南大学四牌楼校史题材的 3D 纸艺风解谜游戏。玩家带着一枚「年轮珀」穿过五个时期，
+替留在六朝松里的记忆，找回他一生都没看懂的位置。
 
-序章（当代）→ 第一章 1933 → 第二章 1959 → 第三章 1988 → 第四章 2002 → 尾声。
-
-## 在线试玩（永久地址）
-
-**https://liu2197257-prog.github.io/seu-youyuan/**
-
-> 该地址由 GitHub Pages 自动发布 `dist/`，每次推送到 `main` 都会更新。
-> 仓库名用拼音 `seu-youyuan` 是因为 GitHub 不允许中文仓库名；页面标题仍是「六朝松」。
-> 国内访问 github.io 可能不稳定，打不开时可改用下面的本地方式。
+- 完整版：**1.16**（五章 + 尾声，连续推进）
+- 形态：**单文件** `dist/index.html`（HTML/CSS/SVG/three.js/贴图/音频全部内嵌，无外部请求）
+- 在线试玩：**https://liu2197257-prog.github.io/seu-youyuan/**
 
 ## 怎么玩
 
-**双击 `启动游戏.cmd`**（或直接打开 `dist/index.html`）即可开始。
+1. 解压后**双击 `开始游戏.cmd`**（或直接打开 `dist/index.html`）；
+2. 推荐 Chrome / Edge，无需安装、无需联网；
+3. 手机建议横屏；开场用摇杆移动，电脑可用 WASD / 方向键；
+4. 解谜时先在物品栏点选道具，再点目标使用；
+5. **声音默认关闭**：点左上角齿轮菜单 →「声音」开启；
+6. 当前版本关闭页面后不保存进度。
 
-- 无需安装、无需构建、无需联网，不依赖任何 CDN、npm 包或字体文件。
-- 手机横屏优先，桌面浏览器同样可玩。
-- 刷新即从头开始，没有存档。
-
-## 操作
-
-| 场景 | 操作 |
-|---|---|
-| 俯视跑图 | 虚拟摇杆（手机）／ WASD 或方向键（桌面）；靠近建筑后点「查看」或按 E |
-| 正面 2D 近景 | 点触拾取；选中物品栏道具后再点目标；拖动／旋转完成机关 |
-| 年轮珀 | 右上「年轮珀」按钮：查看已刻年轮、主动请求三级提示 |
-| 声音 | 默认关闭；右上角按钮开启。所有声音线索都有视觉等效表现，静音也能通关 |
-
-### 手机没法横屏？
-
-手机开了「方向锁定」时，系统不会把页面转成横屏。竖屏打开会看到画布下方有一个按钮：
-
-**点它 → 进入全屏并锁定横屏**（Android Chrome 等支持）；
-如果系统不允许锁定（例如 iOS、或旋转锁定生效），会自动把画布旋转 90° 作为兜底 ——
-此时**把手机横过来**就正了，不会出现只能竖着看歪画面的情况。
+更细的说明见 [`docs/游玩说明.txt`](docs/游玩说明.txt)。
 
 ## 目录
 
 ```
-启动游戏.cmd          双击启动
+开始游戏.cmd            双击启动（打开 dist/index.html）
 dist/
-  index.html          入口
-  style.css           样式与横屏适配
-  content.js          台词、名称、三级提示、档案（纯数据）
-  state.js            剧情状态机（纯逻辑，可单测）
-  puzzles.js          谜题判定与容差（纯逻辑，可单测）
-  art.js              程序化 SVG 美术组件
-  scenes/             按幕拆分的场景绘制
-  renderer.js         DOM/SVG 渲染与演出生命周期
-  input.js            点触／拖动／摇杆／键盘
-  audio.js            本地合成的可选声音
-  puzzle-ui.js        机关近景交互
-  game.js             组合入口
-tests/
-  state/puzzles/playthrough   逻辑与全篇推进
-  render                      按加载顺序执行全部脚本并渲染每个场景
-  constraints                 离线、无外部依赖、文案与硬约束静态检查
-  browser.cjs                 Edge headless 真实浏览器全篇回归
-  manual-checklist.md         28 条硬约束人工验收清单
+  index.html            完整游戏（单文件，内嵌全部资源）
+  licenses/             papercraft / three.js 的许可证
+screenshots/            游戏截图（1.16）
+docs/
+  游玩说明.txt
+  音效试听.wav
+legacy-2d/              旧版 2D SVG 版（含源码、测试与说明，保留备查）
+.github/workflows/      GitHub Pages 自动部署（发布 dist/）
 ```
 
-## 测试
+## 来源与致谢
 
-```sh
-node --test                                        # 纯逻辑 + 渲染 + 约束检查
-node tests/browser.cjs                             # 真实浏览器全篇通关（需要 Edge/Chrome）
-node tests/play_ui.cjs                             # 玩家视角全程操作（只点热区/按钮/键盘/拖拽）
-node tests/play_ui_extra.cjs                       # 档案、年轮珀提示、声音、重开的回归
-python tests/visual_check.py                       # 截图的客观视觉检查（需要 Pillow）
+- 开场与纸艺风格移植自「立体纸艺风格」项目（见 `dist/licenses/papercraft-LICENSE.txt`）；
+- 地图轮廓来自 OpenStreetMap（© OpenStreetMap contributors），建筑高度与树木位置有简化，**不是实地导航地图**；
+- 3D 渲染使用 three.js（见 `dist/licenses/three-LICENSE.txt`）；
+- 故事人物与事件含虚构创作。
+
+## 部署
+
+推送到 `main` 后，GitHub Actions 会自动把 `dist/` 发布到 GitHub Pages。
+`dist/` 是纯静态文件，也可以直接放到任意静态服务器。
+
+## 旧版（2D SVG）
+
+`legacy-2d/` 保留了此前的 2D 版本（`dist/` 源码、`tests/` 回归、`STATE_API.md`），
+不影响当前页面。要跑旧版测试：
+
+```bash
+cd legacy-2d
+node --test tests/state.test.cjs tests/puzzles.test.cjs tests/playthrough.test.cjs tests/render.test.cjs tests/constraints.test.cjs
+node tests/browser.cjs
+node tests/play_ui.cjs
+node tests/play_ui_extra.cjs
 ```
-
-浏览器回归会依次验证：启动、序章演出、三幕刻轮与接合门槛、第三章记忆槽、
-三件物证与逐件投射、尾声字幕、25 个场景渲染、六种横屏尺寸无溢出、
-热区尺寸与不重叠、摇杆归零、动画期间返回保护、零外部网络请求与零控制台错误。
-
-`visual_check.py` 逐张检查截图：场景非空白、保留深褐轮廓、非结局场景克制饱和，
-并确认真正饱和的绿只出现在新芽那一刻。
-
-## 设计依据
-
-全部内容以 `../设计/交接文档.md` 为唯一权威输入。§10 的 8 个待定项采用其建议默认值：
-
-- 美术：全程序化 SVG（预留 `backgroundImage` 本地背景槽位）
-- 第二章齿轮：指示叶片纹 / 传动三轮纹
-- 第二章树前台词：「楼里还有没做完的事。」「去看看吧。」
-- 三幕文学名称留空，只用年代标识
-- 纯 JS、无构建
-- 无存档
-- 声音默认关闭
-- 从零实现
-
-真实建筑与校史事件遵循文档；守忆者、年轮珀、周老师、沈立等均为虚构。
-吴健雄纪念馆只承担真实层，不含任何虚构人物或物证。
