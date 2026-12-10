@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#29271f">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2329271f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%238a7045' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='none' stroke='%23a58b62' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%23332b23'/%3E%3C/svg%3E">
   <title>六朝松</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frame.css">
 </head>
 <body>
   <main id="game" aria-label="六朝松校史解谜游戏">
     <section id="stage" aria-live="off">
+      <div id="scene-window">
       <div id="scene" class="scene"></div>
       <div class="paper-grain" aria-hidden="true"></div>
 
@@ -19,11 +21,7 @@
           <div id="era-label" class="era-label">当代</div>
           <button id="back-button" class="back-button" type="button" aria-label="返回校园地图" hidden>← 校园</button>
         </div>
-        <div class="top-actions">
-          <button id="archive-button" class="icon-button" type="button" aria-label="查看档案" title="档案">档</button>
-          <button id="audio-button" class="icon-button" type="button" aria-label="开启声音" aria-pressed="false" title="声音默认关闭">静</button>
-          <button id="restart-button" class="icon-button" type="button" aria-label="从头开始" title="从头开始">↻</button>
-        </div>
+
       </header>
 
       <div id="objective" class="objective hud" aria-live="polite"></div>
@@ -39,7 +37,7 @@
         <span class="amber-mini" aria-hidden="true"><i></i><i></i><i></i></span>
         <span>年轮珀</span>
       </button>
-      <div id="inventory" class="inventory hud" aria-label="物品栏"></div>
+
 
       <div id="dialogue" class="dialogue hud" role="dialog" aria-live="polite" hidden>
         <div id="dialogue-speaker" class="dialogue-speaker"></div>
@@ -48,6 +46,9 @@
       </div>
       <div id="toast" class="toast hud" role="status" hidden></div>
 
+      <button id="rotate-button" class="rotate-notice" type="button">横过屏幕会更清楚 · 点这里进入横屏</button>
+      <div id="fatal-error" class="fatal-error" hidden></div>
+      </div>
       <div id="modal-backdrop" class="modal-backdrop hud" hidden>
         <section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <header class="modal-header">
@@ -59,8 +60,23 @@
       </div>
 
       <div id="cinematic" class="cinematic hud" hidden aria-live="polite"></div>
-      <button id="rotate-button" class="rotate-notice" type="button">横过屏幕会更清楚 · 点这里进入横屏</button>
-      <div id="fatal-error" class="fatal-error" hidden></div>
+      <aside id="frame-rail" aria-label="游戏工具与道具">
+        <div class="frame-tools">
+          <button id="archive-button" class="frame-tool" type="button" aria-label="查看档案" title="查看档案">
+            <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M2 18Q24-9 46 18Q24 45 2 18Z" fill="currentColor"/><circle cx="24" cy="18" r="10" fill="#000"/><circle cx="24" cy="18" r="5" fill="currentColor"/></svg>
+          </button>
+          <details class="frame-settings">
+            <summary class="frame-tool" aria-label="设置" title="设置">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M16 1H24L25 7L29 9L35 7L39 14L34 18V22L39 26L35 33L29 31L25 33L24 39H16L15 33L11 31L5 33L1 26L6 22V18L1 14L5 7L11 9L15 7Z"/><circle cx="20" cy="20" r="7" fill="#000"/></svg>
+            </summary>
+            <div class="frame-settings-panel">
+              <div class="frame-setting-row"><span>声音</span><button id="audio-button" class="icon-button" type="button" aria-label="开启声音" aria-pressed="false" title="声音默认关闭">静</button></div>
+              <div class="frame-setting-row"><span>从头开始</span><button id="restart-button" class="icon-button" type="button" aria-label="从头开始" title="从头开始">↻</button></div>
+            </div>
+          </details>
+        </div>
+        <div id="inventory" class="inventory hud" aria-label="物品栏"></div>
+      </aside>
     </section>
     <button id="force-hint" class="force-hint" type="button">把手机横过来 · 点这里恢复竖屏</button>
   </main>
@@ -80,6 +96,7 @@
   <script src="audio.js"></script>
   <script src="puzzle-ui.js"></script>
   <script src="game.js"></script>
+  <script src="frame.js"></script>
 </body>
 </html>
 <!-- build: 2026-12-05 批（#16-#24） -->
