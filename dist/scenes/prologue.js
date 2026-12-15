@@ -187,11 +187,48 @@
       backdrop: 'courtyard-close',
       midground: PineArt.pine(state.amber || {}, { x: 610, y: 336, scale: 1.52, broken: true, era: 'prologue' }),
       interactable: (!hasAmber ? `<g class="resin-rise">
-          <path d="M634 344L620 382L605 410L596 438" fill="none" stroke="#2b2218" stroke-width="14" stroke-linecap="round" opacity=".26" transform="translate(3 3)"/>
-          <path d="M634 344L620 382L605 410L596 438" fill="none" stroke="#8a5f33" stroke-width="9" stroke-linecap="round"/>
-          <path class="resin-gloss" d="M630 350L617 386L603 412L595 434" fill="none" stroke="#e3c187" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
-          <g class="resin-drop"><ellipse cx="608" cy="404" rx="7.5" ry="10" fill="#a9743f" stroke="#4b3521" stroke-width="2"/>
-            <ellipse cx="605.5" cy="400" rx="2.4" ry="3.2" fill="#f2ddb0" opacity=".9"/></g></g>` + U.hotspot('resin','触碰悬浮的树脂',555,330,125,135,'TAKE',{ item:'amber' }) : U.hotspot('crack','把年轮珀贴入裂口',530,225,150,280,'USE_ON_TARGET',{ target:'crack' })) +
+          <defs>
+            <linearGradient id="prologueAmberFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe7b2"/><stop offset=".45" stop-color="#eab76c"/><stop offset="1" stop-color="#c88a42"/>
+            </linearGradient>
+            <radialGradient id="prologueAmberDrop" cx="40%" cy="35%" r="70%">
+              <stop offset="0" stop-color="#fff0c8"/><stop offset=".5" stop-color="#e7b66c"/><stop offset="1" stop-color="#b2763a"/>
+            </radialGradient>
+            <radialGradient id="prologueAmberHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffdc96" stop-opacity=".7"/>
+              <stop offset=".5" stop-color="#ffc670" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#ffc670" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="prologueCrackGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <mask id="prologueCrackMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720">
+              <image href="assets/crack_mask.png" x="0" y="0" width="1280" height="720"/>
+            </mask>
+            <clipPath id="prologueCrackClip">
+              <rect x="520" y="483" width="260" height="0">
+                <animate attributeName="y" values="483;483;68;68" keyTimes="0;0.034;0.331;1" dur="14.8s" repeatCount="indefinite"/>
+                <animate attributeName="height" values="0;0;415;415" keyTimes="0;0.034;0.331;1" dur="14.8s" repeatCount="indefinite"/>
+              </rect>
+            </clipPath>
+          </defs>
+          <g filter="url(#prologueCrackGlow)" opacity="0">
+            <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.074;0.365;0.459;1" dur="14.8s" repeatCount="indefinite"/>
+            <g mask="url(#prologueCrackMask)" clip-path="url(#prologueCrackClip)">
+              <rect x="520" y="60" width="260" height="430" fill="url(#prologueAmberFill)"/>
+            </g>
+          </g>
+          <g transform="translate(598 392)" opacity="0">
+            <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.385;0.459;0.905;0.986;1" dur="14.8s" repeatCount="indefinite"/>
+            <circle r="46" fill="url(#prologueAmberHalo)">
+              <animate attributeName="r" values="46;50;46" dur="2.2s" repeatCount="indefinite"/>
+            </circle>
+            <circle r="16" fill="none" stroke="#ffd98e" stroke-width="1.4" opacity="0">
+              <animate attributeName="r" values="16;16;38;38" keyTimes="0;0.385;0.459;1" dur="14.8s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;0;0.8;0;0" keyTimes="0;0.39;0.47;0.55;1" dur="14.8s" repeatCount="indefinite"/>
+            </circle>
+            <ellipse rx="12.5" ry="15.5" fill="url(#prologueAmberDrop)" stroke="#4b3521" stroke-width="2.2"/>
+            <ellipse cx="-4" cy="-5.5" rx="3.8" ry="4.8" fill="#fff2d2" opacity=".9"/>
+          </g>
+        </g>` + U.hotspot('resin','触碰悬浮的树脂',555,330,125,135,'TAKE',{ item:'amber' }) : U.hotspot('crack','把年轮珀贴入裂口',530,225,150,280,'USE_ON_TARGET',{ target:'crack' })) +
         U.hotspot('backCamera','回到取景框',40,600,160,86,'ENTER_SCENE',{ scene:'camera' }) +
         U.hotspot('backCampus','返回校园',220,600,160,86,'ENTER_SCENE',{ scene:'campus' }),
       overlay: '',

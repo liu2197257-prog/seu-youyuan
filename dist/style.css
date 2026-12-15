@@ -67,8 +67,12 @@ button:disabled { opacity: .42; cursor: default; }
 .modal-header h2 { margin: 0; font-size: 19px; font-weight: normal; letter-spacing: .12em; }
 .modal-header .icon-button { background: #453d31; }
 .modal-body { position: relative; overflow: auto; min-height: 180px; padding: 18px; touch-action: pan-y; }
-.modal-body:has(svg.puzzle-svg) { padding: 0; overflow: hidden; touch-action: none; }
-.puzzle-svg { display: block; width: 100%; max-height: calc(100vh - 150px); background: #d8ceb6; }
+.modal-body:has(svg.puzzle-svg) { padding: 0 0 14px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; }
+.puzzle-svg { display: block; width: 100%; max-height: calc(100vh - 270px); background: #d8ceb6; touch-action: none; }
+.modal-body:has(svg.puzzle-svg) .control-row { padding: 0 14px; }
+.modal-body:has(svg.puzzle-svg) .puzzle-instruction,
+.modal-body:has(svg.puzzle-svg) .stage-label,
+.modal-body:has(svg.puzzle-svg) .puzzle-status { padding-left: 14px; padding-right: 14px; }
 .cinematic { inset: 0; z-index: 30; background: #24261f; color: #dfd4bb; display: grid; place-items: center; overflow: hidden; }
 .cinematic:empty { display: none; }
 .cinematic-caption { position: absolute; left: 10%; right: 10%; bottom: 12%; text-align: center; font-size: clamp(17px,2.4vw,25px); line-height: 1.7; letter-spacing: .08em; }
@@ -113,9 +117,12 @@ body.force-landscape #stage {
 /* SVG interaction and restrained motion */
 .hotspot { cursor: pointer; pointer-events: all; }
 .hotspot:focus { outline: none; }
-.hotspot:focus-visible .focus-ring, .hotspot:hover .focus-ring { stroke: #c5a665; stroke-width: 4; opacity: .8; }
+.hotspot:focus-visible .focus-ring, .hotspot:hover .focus-ring { fill: rgba(255,224,160,.20); stroke: transparent; opacity: .95; filter: blur(5px); animation: none; }
 .hit-area { fill: transparent; stroke: transparent; pointer-events: all; }
-.focus-ring { fill: none; stroke: transparent; opacity: 0; pointer-events: none; }
+.focus-ring { fill: rgba(255,218,150,.16); stroke: transparent; opacity: .5; pointer-events: none; filter: blur(6px); animation: firefly-glow 5.2s ease-in-out infinite; }
+.hotspot:nth-child(2n) .focus-ring { animation-delay: -1.7s; }
+.hotspot:nth-child(3n) .focus-ring { animation-delay: -3.3s; }
+@keyframes firefly-glow { 0%, 100% { opacity: .26; } 18% { opacity: .72; } 36% { opacity: .32; } 55% { opacity: .88; } 74% { opacity: .38; } 86% { opacity: .64; } }
 .draggable { cursor: grab; touch-action: none; }
 .draggable:active { cursor: grabbing; }
 .memory-figure { filter: url(#inkBleed); }
@@ -225,3 +232,55 @@ body.force-landscape #stage {
 .force-hint { display: none; position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 80; padding: 10px 16px; border: 1px solid #82745b; border-radius: 4px; background: rgba(39,36,29,.95); color: #e3dbc7; font: inherit; font-size: 14px; line-height: 1.4; white-space: nowrap; }
 body.force-landscape .force-hint { display: block; }
 @media (orientation: landscape) { .force-hint { display: none !important; } }
+
+
+/* ---------- 2026-12-16 一批修改：内景暖纸调、走马灯、年代转场、接合转场 ---------- */
+/* 未重画成插画的 6 个室内场景：在保留原有谜题元素的前提下统一按外景暖纸/墨线调色 */
+#scene svg[data-scene="act1-library"] .paper-cut,
+#scene svg[data-scene="act1-hall"] .paper-cut,
+#scene svg[data-scene="act1-gym"] .paper-cut,
+#scene svg[data-scene="act2-bldg55"] .paper-cut,
+#scene svg[data-scene="act3-frontyard"] .paper-cut,
+#scene svg[data-scene="act3-alumni"] .paper-cut {
+  filter: sepia(.35) saturate(.82) contrast(1.05) brightness(1.02);
+}
+
+.story-frame { display: block; width: 100%; height: 100%; object-fit: contain; background: #12100b; }
+
+/* 年代转场（晨光纸雕） */
+.era-transition { position: absolute; inset: 0; overflow: hidden; background: #14150f; font-family: "STSong", "Songti SC", "SimSun", "Noto Serif CJK SC", serif; }
+.era-transition > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.era-transition .era-sun-glow { animation: era-glow-in 3.4s ease-out both; }
+.era-transition .era-sun { animation: era-sun-rise 3s cubic-bezier(.18,.72,.2,1) both; transform-box: fill-box; transform-origin: center; }
+.era-transition .era-ring { animation: era-ring-in 3.4s ease-out both; transform-box: fill-box; transform-origin: center; }
+.era-transition .era-bld { opacity: 0; animation: era-rise 2.2s cubic-bezier(.2,.86,.24,1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.era-transition .b1 { animation-delay: .45s; }
+.era-transition .b2 { animation-delay: .68s; }
+.era-transition .b3 { animation-delay: .9s; }
+.era-transition .b4 { animation-delay: .55s; }
+.era-transition .era-title { position: absolute; left: 0; right: 0; top: 8%; text-align: center; font-size: clamp(28px, 4.6vw, 60px); letter-spacing: .34em; padding-left: .34em; color: #f1e4c6; text-shadow: 0 2px 22px rgba(255,222,164,.22), 0 0 3px rgba(0,0,0,.4); opacity: 0; white-space: nowrap; animation: era-title-in 2.4s cubic-bezier(.2,.8,.2,1) .85s both; }
+.era-transition .era-rule { position: absolute; left: 50%; top: 18.8%; width: min(260px, 24vw); height: 1px; transform: translateX(-50%) scaleX(0); transform-origin: center; background: linear-gradient(90deg, transparent, rgba(230,202,146,.85), transparent); animation: era-rule-in 1.5s ease 1.1s both; }
+.era-transition .era-sub { position: absolute; left: 0; right: 0; top: 20.4%; text-align: center; font-size: clamp(11px, 1.2vw, 15px); letter-spacing: .5em; padding-left: .5em; color: rgba(226,204,164,.55); opacity: 0; animation: era-sub-in 1.6s ease 1.5s both; }
+.era-transition .era-mote { opacity: 0; animation: era-drift var(--dur) linear var(--delay) both; }
+@keyframes era-glow-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes era-sun-rise { 0% { opacity: 0; transform: translateY(170px) scale(.86); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes era-ring-in { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes era-rise { 0% { opacity: 0; transform: translateY(390px) rotate(-1.4deg); } 10% { opacity: 1; } 62% { transform: translateY(-13px) rotate(.35deg); } 80% { transform: translateY(4px) rotate(-.2deg); } 100% { opacity: 1; transform: translateY(0) rotate(0); } }
+@keyframes era-title-in { 0% { opacity: 0; letter-spacing: .62em; filter: blur(7px); transform: translateY(12px); } 100% { opacity: 1; letter-spacing: .34em; filter: blur(0); transform: none; } }
+@keyframes era-rule-in { 0% { transform: translateX(-50%) scaleX(0); } 100% { transform: translateX(-50%) scaleX(1); } }
+@keyframes era-sub-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: .85; transform: none; } }
+@keyframes era-drift { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 14% { opacity: var(--peak); } 70% { opacity: calc(var(--peak) * .55); } 100% { opacity: 0; transform: translate(var(--dx), -190px) scale(1.15); } }
+
+/* 接合转场（年轮珀纹路生长） */
+.graft-tree { filter: drop-shadow(0 -10px 30px rgba(0,0,0,.55)) saturate(.86) brightness(.88) sepia(.12); }
+.graft-ring { fill: none; stroke: #f2d597; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 7px rgba(255,214,136,.85)); }
+.graft-ring-glow { fill: none; stroke: #ffd98a; stroke-width: 18; stroke-linecap: round; opacity: .22; filter: url(#graftBlur6); }
+.graft-head { filter: drop-shadow(0 0 10px rgba(255,230,170,.95)); }
+.graft-tag { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-family: "STSong", "Songti SC", "SimSun", "Noto Serif CJK SC", serif; font-size: clamp(14px, 1.6vw, 19px); letter-spacing: .5em; padding-left: .5em; color: rgba(226,205,160,.72); white-space: nowrap; }
+.graft-caption { position: absolute; left: 0; right: 0; bottom: 10%; text-align: center; font-family: "STSong", "Songti SC", "SimSun", "Noto Serif CJK SC", serif; font-size: clamp(20px, 2.6vw, 30px); letter-spacing: .24em; color: #e6d6b4; text-shadow: 0 2px 18px rgba(255,220,150,.22); }
+
+@media (prefers-reduced-motion: reduce) {
+  .era-transition .era-bld, .era-transition .era-title, .era-transition .era-sun, .era-transition .era-rule, .era-transition .era-sub { animation-duration: .01s; animation-delay: 0s; }
+  .era-transition .era-mote { display: none; }
+  .focus-ring { animation: none; opacity: .45; }
+}

@@ -29,7 +29,7 @@
   function openLibraryLock() {
     local.dials = local.dials || [0,0,0];
     const symbols = ['○','△','□','☆'], symbolIds = ['circle','triangle','square','star'];
-    openView('抽屉 · 三个图案转盘', `<p class="puzzle-instruction">借阅卡的顺序：《声学札记》《窗格集》《机械图册》。对应书脊图案依次是圆、三角、方形。</p>
+    openView('抽屉 · 三个图案转盘', `<p class="puzzle-instruction">借阅卡的顺序：《声学札记》《窗格集》《机械图册》。</p>
       <div class="control-row">${local.dials.map((v,i)=>`<button class="paper-button dial" data-index="${i}" style="font-size:28px;min-width:90px;min-height:80px">${symbols[v]}</button>`).join('')}</div>
       <div class="control-row"><button class="paper-button" id="unlock-drawer">打开抽屉</button></div><p id="puzzle-status" class="puzzle-status"></p>`, 'A1');
     bind('.dial','click',el => { const i=Number(el.dataset.index); local.dials[i]=(local.dials[i]+1)%symbols.length; openLibraryLock(); });

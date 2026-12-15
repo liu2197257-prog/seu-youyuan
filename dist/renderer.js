@@ -197,32 +197,163 @@
     setBusy(false); return true;
   }
   async function transition(era, chapter) {
-    const growth = chapter === 'act3' ? 1.45 : 1;
-    const html = `<svg viewBox="0 0 1280 720" width="100%" height="100%" aria-hidden="true">
-      <rect width="1280" height="720" fill="#272920"/>
-      <g fill="none" stroke="#75684a" stroke-width="7" stroke-linecap="round">
-        <path d="M640 570 Q510 520 330 590 M640 570 Q760 490 1010 580 M640 570 Q590 420 450 360 M640 570 Q730 400 880 330" stroke-dasharray="900" stroke-dashoffset="900"><animate attributeName="stroke-dashoffset" from="900" to="0" dur="${2.4 * growth}s" fill="freeze"/></path>
-      </g>
-      <g transform="translate(640 570)"><g transform="scale(1 .05)"><animateTransform attributeName="transform" type="scale" from="1 .05" to="1 1" dur="${3.6 * growth}s" fill="freeze"/>
-        <path d="M-260 0V-170L-170-250-80-170V0M-45 0V-230L45-300 135-230V0M170 0V-150L245-205 320-150V0" fill="#4b4c3e" stroke="#9b8b69" stroke-width="6"/>
-        <path d="M-220-150h30v45h-30zm80 0h30v45h-30zM0-210h35v55H0zm90 0h35v55H90zm120 80h30v40h-30zm70 0h30v40h-30z" fill="#c2b493" opacity=".45"/>
-      </g></g><div class="era-card">${era}</div></svg>`;
+    const sets = {
+      act1: [['building-library', 34, 452], ['building-hall', 470, 322], ['building-gym', 838, 356]],
+      act2: [['building-bldg54', 120, 380], ['building-power', 490, 360], ['building-bldg55', 830, 340]],
+      act3: [['building-frontyard', 250, 400], ['building-alumni', 640, 400]],
+      act4: [['building-hall', 70, 260], ['building-alumni', 350, 280], ['building-frontyard', 640, 280], ['building-memorial', 930, 260]]
+    };
+    const buildings = (sets[chapter] || sets.act1).map((b, i) =>
+      `<image class="era-bld b${i + 1}" href="assets/${b[0]}.webp" x="${b[1]}" y="240" width="${b[2]}" height="360" preserveAspectRatio="xMidYMax meet"/>`).join('');
+    let seed = 20261210;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    let motes = '';
+    for (let i = 0; i < 26; i += 1) {
+      motes += `<circle class="era-mote" cx="${(60 + rnd() * 1160).toFixed(0)}" cy="${(300 + rnd() * 300).toFixed(0)}" r="${(1.2 + rnd() * 2.6).toFixed(1)}" fill="#ffe6ae" style="--dx:${((rnd() - .5) * 90).toFixed(0)}px;--dur:${(5 + rnd() * 4).toFixed(1)}s;--delay:${(0.8 + rnd() * 3.5).toFixed(1)}s;--peak:${(0.35 + rnd() * 0.5).toFixed(2)}"/>`;
+    }
+    const html = `<div class="era-transition">
+      <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="eraSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0d0f0c"/><stop offset=".26" stop-color="#191a14"/>
+            <stop offset=".5" stop-color="#2b281d"/><stop offset=".74" stop-color="#473d29"/><stop offset="1" stop-color="#5b4a2f"/>
+          </linearGradient>
+          <radialGradient id="eraSunG" cx=".42" cy=".38" r=".7">
+            <stop offset="0" stop-color="#fdf3d8"/><stop offset=".32" stop-color="#f4d9a2"/>
+            <stop offset=".6" stop-color="#e4b978"/><stop offset=".82" stop-color="#c8965a"/><stop offset="1" stop-color="#ad7d43"/>
+          </radialGradient>
+          <radialGradient id="eraGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#f0ce92" stop-opacity=".46"/>
+            <stop offset=".26" stop-color="#daac6c" stop-opacity=".26"/>
+            <stop offset=".5" stop-color="#b2844c" stop-opacity=".10"/>
+            <stop offset=".68" stop-color="#8c6437" stop-opacity=".03"/>
+            <stop offset=".78" stop-color="#8c6437" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="eraVig" cx="50%" cy="46%" r="75%">
+            <stop offset=".48" stop-color="#050504" stop-opacity="0"/>
+            <stop offset="1" stop-color="#050504" stop-opacity=".5"/>
+          </radialGradient>
+          <filter id="eraBlur"><feGaussianBlur stdDeviation="10"/></filter>
+          <filter id="eraGrain">
+            <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" stitchTiles="stitch"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 .3  0 0 0 0 .24  0 0 0 0 .15  0 0 0 .55 0"/>
+          </filter>
+        </defs>
+        <rect width="1280" height="720" fill="url(#eraSky)"/>
+        <ellipse class="era-sun-glow" cx="640" cy="403" rx="500" ry="320" fill="url(#eraGlow)" filter="url(#eraBlur)"/>
+        <circle class="era-ring r2" cx="640" cy="440" r="210" fill="none" stroke="#eecdb0" stroke-opacity=".09"/>
+        <circle class="era-ring r1" cx="640" cy="440" r="150" fill="none" stroke="#eecdb0" stroke-opacity=".14"/>
+        <circle class="era-sun" cx="640" cy="440" r="110" fill="url(#eraSunG)"/>
+        <g transform="translate(0 342)">
+          <path d="M0 196 C150 156 262 190 420 162 S690 118 900 168 1120 150 1280 192 V270 H0Z" fill="#231f15"/>
+          <path d="M0 228 C210 190 372 228 560 200 S860 172 1080 212 1200 200 1280 224 V270 H0Z" fill="#17150f"/>
+        </g>
+        ${buildings}
+        <rect class="era-ground" x="0" y="592" width="1280" height="128" fill="#0e0d09"/>
+        <path d="M0 592H1280" stroke="#ceb07e" stroke-opacity=".22" stroke-width="2"/>
+        ${motes}
+        <rect width="1280" height="720" fill="url(#eraVig)"/>
+        <rect width="1280" height="720" filter="url(#eraGrain)" opacity=".2" style="mix-blend-mode:multiply"/>
+      </svg>
+      <div class="era-title">${era}</div>
+      <div class="era-rule"></div>
+      <div class="era-sub">六朝松 · 那年校园</div>
+    </div>`;
     return cinematic(html, 6100, { sound: 'graft' });
   }
   async function graft(act) {
     const number = { act1: 1, act2: 2, act3: 3 }[act] || 1;
-    const html = `<svg viewBox="0 0 1280 720" width="100%" height="100%" aria-hidden="true">
-      <rect width="1280" height="720" fill="#292a22"/>
-      <g transform="translate(640 390)">
-        <path d="M-125 290 Q-70 110-90-20T-45-290L10-310Q30-140 80-40T115 290Z" fill="#554735" stroke="#261f19" stroke-width="12"/>
-        <path d="M-25 220Q-70 50-10-100T-20-260" fill="none" stroke="#211e18" stroke-width="17"/>
-        <g fill="none" stroke="#9b8152" stroke-width="4" opacity=".8">
-          ${[82,61,39].slice(0, number).map((r,i) => `<ellipse cx="0" cy="20" rx="${r}" ry="${r*.72}" stroke-dasharray="410" stroke-dashoffset="410"><animate attributeName="stroke-dashoffset" from="410" to="0" begin="${i*3}s" dur="7s" fill="freeze"/></ellipse>`).join('')}
-        </g>
-        <ellipse cx="0" cy="20" rx="118" ry="94" fill="none" stroke="#ae9564" stroke-width="3" opacity=".25"><animate attributeName="opacity" values=".15;.8;.15" dur="5s" repeatCount="4"/></ellipse>
-      </g>
-      <div class="cinematic-caption">纹路正在与树干对齐</div></svg>`;
-    return cinematic(html, 21000, { sound: 'graft' });
+    const NS = 'http://www.w3.org/2000/svg';
+    const probe = document.createElementNS(NS, 'svg');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;visibility:hidden';
+    document.body.appendChild(probe);
+    const measure = (d) => {
+      const el = document.createElementNS(NS, 'path');
+      el.setAttribute('d', d); probe.appendChild(el);
+      const len = el.getTotalLength(); probe.removeChild(el);
+      return len;
+    };
+    const ringPath = (rx, ry, seed) => {
+      const n = 16, pts = [];
+      for (let i = 0; i < n; i += 1) {
+        const a = i / n * Math.PI * 2;
+        const w = 1 + 0.030 * Math.sin(3 * a + seed) + 0.016 * Math.sin(5 * a + seed * 2.1) + 0.010 * Math.sin(8 * a + seed * 3.7);
+        pts.push([636 + Math.cos(a) * rx * w, 398 + Math.sin(a) * ry * w]);
+      }
+      let d = '';
+      for (let j = 0; j < n; j += 1) {
+        const p0 = pts[(j - 1 + n) % n], p1 = pts[j], p2 = pts[(j + 1) % n], p3 = pts[(j + 2) % n];
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        if (j === 0) d += 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+        d += 'C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+      return d + 'Z';
+    };
+    const specs = [
+      { rx: 42, ry: 31, start: 0.7, seed: 0.4 },
+      { rx: 68, ry: 51, start: 2.7, seed: 1.9 },
+      { rx: 96, ry: 73, start: 4.7, seed: 3.3 }
+    ].slice(0, number);
+    const ringHtml = specs.map((sp, i) => {
+      const d = ringPath(sp.rx, sp.ry, sp.seed);
+      const len = measure(d).toFixed(1);
+      const begin = sp.start + 's';
+      return `<g>
+        <path class="graft-ring-glow" d="${d}" stroke-dasharray="${len}" stroke-dashoffset="${len}">
+          <animate attributeName="stroke-dashoffset" from="${len}" to="0" begin="${begin}" dur="4.6s" fill="freeze"/>
+        </path>
+        <path class="graft-ring" d="${d}" stroke-dasharray="${len}" stroke-dashoffset="${len}">
+          <animate attributeName="stroke-dashoffset" from="${len}" to="0" begin="${begin}" dur="4.6s" fill="freeze"/>
+        </path>
+        <circle class="graft-head" r="5.4" fill="#fff1c6">
+          <animateMotion path="${d}" dur="4.6s" begin="${begin}" fill="freeze"/>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.02;0.98;1" dur="4.6s" begin="${begin}" fill="freeze"/>
+        </circle>
+      </g>`;
+    }).join('');
+    probe.remove();
+    let seed = 20261215;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    let motes = '';
+    for (let i = 0; i < 30; i += 1) {
+      const x = (330 + rnd() * 620).toFixed(0), y = (250 + rnd() * 360).toFixed(0);
+      const r = (1.2 + rnd() * 2.0).toFixed(1), dur = (5 + rnd() * 4).toFixed(1), delay = (0.8 + rnd() * 3.5).toFixed(1);
+      const peak = (0.25 + rnd() * 0.5).toFixed(2), up = (120 + rnd() * 160).toFixed(0);
+      motes += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe6ae" opacity="0">
+        <animate attributeName="cy" values="${y};${Number(y) - Number(up)}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;${peak};0" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
+      </circle>`;
+    }
+    const cn = ['一', '二', '三'][number - 1] || '一';
+    const html = `<svg viewBox="0 0 1280 720" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="graftBgGlow" cx="50%" cy="56%" r="52%">
+          <stop offset="0" stop-color="#5a4a2c" stop-opacity=".72"/>
+          <stop offset=".45" stop-color="#332b1c" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#0f0e0a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="graftVig" cx="50%" cy="48%" r="72%">
+          <stop offset=".55" stop-color="#080706" stop-opacity="0"/>
+          <stop offset="1" stop-color="#060605" stop-opacity=".75"/>
+        </radialGradient>
+        <filter id="graftBlur6"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="graftGrain">
+          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5" stitchTiles="stitch"/>
+          <feColorMatrix type="matrix" values="0 0 0 0 .30  0 0 0 0 .24  0 0 0 0 .15  0 0 0 .55 0"/>
+        </filter>
+      </defs>
+      <rect width="1280" height="720" fill="#17160f"/>
+      <rect width="1280" height="720" fill="url(#graftBgGlow)"/>
+      <image class="graft-tree" href="assets/pine-trunk.webp" x="289" y="18" width="702" height="690" preserveAspectRatio="xMidYMid meet"/>
+      ${ringHtml}
+      ${motes}
+      <rect width="1280" height="720" fill="url(#graftVig)"/>
+      <rect width="1280" height="720" filter="url(#graftGrain)" opacity=".2" style="mix-blend-mode:multiply"/>
+    </svg>
+    <div class="graft-tag">接 合 · 第 ${cn} 圈</div>
+    <div class="graft-caption">纹路正在与树干对齐</div>`;
+    return cinematic(html, 15000, { sound: 'graft' });
   }
   function closeCinematic() { $('cinematic').hidden = true; $('cinematic').innerHTML = ''; setBusy(false); }
   function escape() {

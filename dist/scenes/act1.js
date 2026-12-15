@@ -1,4 +1,4 @@
-﻿/* Act I (1933): map, mature pine, library, assembly hall and gym. Rendering only. */
+/* Act I (1933): map, mature pine, library, assembly hall and gym. Rendering only. */
 (function (global) {
   'use strict';
   const scenes = global.PineScenes = global.PineScenes || {};
@@ -52,7 +52,7 @@
         U.hotspot('treeGym', '前往体育馆', 985, 425, 190, 165, 'ENTER_SCENE', { scene: 'gym' }) +
         U.hotspot('graft', '把年轮珀放入树干裂口', 545, 260, 170, 245, 'OPEN_GRAFT', { act: 'act1' }) +
         backToMap(),
-      overlay: `<g pointer-events="none">${carved ? '<g fill="none" stroke="#9a8154" stroke-width="4" opacity=".75"><path d="M560 360h38m-19-19v38"/><path d="M655 410q25-20 45 0t45 0"/></g>' : ''}
+      overlay: `<g pointer-events="none">
         ${U.caption('孟芳图书馆', 190, 330, { size: 17 })}${U.caption('大礼堂', 1080, 310, { size: 17 })}${U.caption('体育馆', 1080, 610, { size: 17 })}</g>`,
       character: `<g pointer-events="none">${PineArt.keeper({
         x: 865, y: 453, scale: 1.08, era: 'act1',
@@ -212,9 +212,8 @@
         U.hotspot('amberSlot', '把年轮珀嵌入中央凹槽', 505, 260, 190, 190, 'USE_ON_TARGET', { target: 'amberSlot' }) +
         U.hotspot('soundSlot', '把声波纹齿轮装入对应槽位', 740, 260, 190, 190, 'USE_ON_TARGET', { target: 'soundSlot' }) +
         U.hotspot('deviceHandle', '查看并转动刻轮装置手柄', 1010, 300, 160, 190, 'OPEN_DEVICE') +
-        backToMap() +
-        (carved ? U.hotspot('pinePath', '沿松针光迹回到六朝松', 1030, 585, 180, 95, 'ENTER_SCENE', { scene: 'tree' }) : ''),
-      overlay: carved ? '<path class="pine-path" d="M650 610Q840 665 1100 625" fill="none" stroke="#9b8150" stroke-width="7"/><path d="M1070 612l25-15m-5 35 30-16m-65 20 20-18" stroke="#9b8150" stroke-width="4"/>' : '',
+        backToMap(),
+      overlay: '',
       character: ''
     });
   }

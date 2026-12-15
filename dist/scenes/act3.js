@@ -353,15 +353,73 @@
     return U.room('act3-tree', state, {
       backdrop: 'pine-court-3',
       midground: `${pine}
-        ${showDevice ? rootDevice(state) : `<g id="device-between-roots" transform="translate(0 47)" opacity=".85">
-          <ellipse cx="841" cy="596" rx="156" ry="18" fill="#514a36" opacity=".2"/>
-          <path d="M694 582Q748 486 825 501Q910 472 987 579" fill="none" stroke="#514a36" stroke-width="21"/>
-          <path d="M694 582L673 604M987 579L998 603" fill="none" stroke="#514a36" stroke-width="12" stroke-linecap="round"/>
-          <circle cx="790" cy="528" r="43" fill="#747b5e" stroke="#424936" stroke-width="7"/>
-          <circle cx="895" cy="526" r="43" fill="#747b5e" stroke="#424936" stroke-width="7"/>
-          <path d="M763 528H817M790 501V555M868 526H922M895 499V553" stroke="#b0a078" stroke-width="5"/>
-          <path d="M837 495V448L829 432H845L837 448" fill="#968359" stroke="#493d2d" stroke-width="3"/>
-        </g>`}`,
+        ${showDevice ? rootDevice(state) : `<g id="device-between-roots">
+  <ellipse cx="843" cy="625" rx="170" ry="20" fill="#2a2318" opacity=".32"/>
+  <!-- 后层树根 -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M688 602Q730 520 792 500" stroke="#3a2f20" stroke-width="26"/>
+    <path d="M688 602Q730 520 792 500" stroke="#6b5438" stroke-width="15"/>
+    <path d="M994 606Q952 522 898 502" stroke="#3a2f20" stroke-width="26"/>
+    <path d="M994 606Q952 522 898 502" stroke="#6b5438" stroke-width="15"/>
+    <path d="M760 512Q820 470 900 486" stroke="#3a2f20" stroke-width="12"/>
+    <path d="M760 512Q820 470 900 486" stroke="#6b5438" stroke-width="7"/>
+  </g>
+  <!-- 装置主体 -->
+  <path d="M735 512 Q843 478 951 512 L965 590 Q946 632 843 637 Q740 632 721 590 Z" fill="#7e7860" stroke="#2b2217" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M754 523 Q843 497 932 523 L943 582 Q928 612 843 617 Q758 612 743 582 Z" fill="#a2946f" stroke="#574b33" stroke-width="5"/>
+  <g stroke="#574b33" stroke-width="3" fill="none" opacity=".45">
+    <path d="M770 606 Q820 618 902 613"/>
+    <path d="M760 540 Q790 530 820 532"/>
+    <path d="M866 532 Q896 530 926 540"/>
+  </g>
+  <!-- 左槽：窗格纹 -->
+  <g transform="translate(790 566)">
+    <circle r="48" fill="#5d5a45" stroke="#2b2217" stroke-width="8"/>
+    <circle r="39" fill="#6f6a52" stroke="#b6a277" stroke-width="4"/>
+    <circle r="32" fill="#4c4838" stroke="#2b2217" stroke-width="3"/>
+    <g fill="none" stroke="#cdb781" stroke-width="4" stroke-linejoin="round">
+      <path d="M-20-20H20V20H-20Z"/>
+      <path d="M0-20V20M-20 0H20M-20-20L0 0L20-20"/>
+    </g>
+    <path d="M-30-32Q-42-16-36 6" fill="none" stroke="#f0e2b6" stroke-width="3" opacity=".35"/>
+  </g>
+  <!-- 右槽：名册纹 -->
+  <g transform="translate(896 566)">
+    <circle r="48" fill="#5d5a45" stroke="#2b2217" stroke-width="8"/>
+    <circle r="39" fill="#6f6a52" stroke="#b6a277" stroke-width="4"/>
+    <circle r="32" fill="#4c4838" stroke="#2b2217" stroke-width="3"/>
+    <g fill="none" stroke="#cdb781" stroke-width="3.4" stroke-linecap="round">
+      <circle r="22" stroke-dasharray="3 5"/>
+      <circle r="14" stroke-dasharray="3 4"/>
+      <path d="M-18-12H15M-21-4H19M-18 5H14M-13 13H18"/>
+    </g>
+    <path d="M-30-32Q-42-16-36 6" fill="none" stroke="#f0e2b6" stroke-width="3" opacity=".35"/>
+  </g>
+  <!-- 顶部指针/刻针 -->
+  <g>
+    <path d="M843 510V474" stroke="#2c2318" stroke-width="8" stroke-linecap="round"/>
+    <path d="M843 510V474" stroke="#b9a067" stroke-width="4" stroke-linecap="round"/>
+    <path d="M843 470L833 484H853Z" fill="#c3aa70" stroke="#2c2318" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <!-- 前置缠绕树根 -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M697 612Q760 642 843 638Q928 642 993 612" stroke="#342a1c" stroke-width="20"/>
+    <path d="M697 612Q760 642 843 638Q928 642 993 612" stroke="#6a5436" stroke-width="11"/>
+    <path d="M972 560Q956 600 918 624" stroke="#342a1c" stroke-width="14"/>
+    <path d="M972 560Q956 600 918 624" stroke="#6a5436" stroke-width="7"/>
+    <path d="M716 574Q728 604 764 622" stroke="#342a1c" stroke-width="12"/>
+    <path d="M716 574Q728 604 764 622" stroke="#6a5436" stroke-width="6"/>
+  </g>
+  <!-- 草丛/苔藓 -->
+  <g fill="none" stroke="#4f5a3b" stroke-width="5" stroke-linecap="round">
+    <path d="M726 628l-8-16M736 632l-2-18M744 632l6-17"/>
+    <path d="M940 630l-4-17M950 632l4-18M958 630l10-14"/>
+  </g>
+  <!-- 高光/斑点 -->
+  <g fill="#f0e2b6" opacity=".25">
+    <circle cx="758" cy="530" r="3"/><circle cx="918" cy="602" r="2.5"/><circle cx="812" cy="610" r="2"/>
+  </g>
+</g>`}`,
       interactable: hotspots,
       overlay: memory || (account ? '<path d="M1078 387Q963 353 851 398" fill="none" stroke="#5c6450" stroke-width="4" stroke-dasharray="8 10" opacity=".5"/>' : ''),
       character: keeper

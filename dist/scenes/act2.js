@@ -71,8 +71,8 @@
 
   function map(state, runtime) {
     return U.map(state, runtime, [
-      { id: 'bldg54', art: 'bldg54', name: '五四楼', scene: 'bldg54', x: 250, y: 210, scale: .68 },
-      { id: 'power', art: 'power', name: '动力楼', scene: 'power', x: 1000, y: 205, scale: .68 },
+      { id: 'bldg54', art: 'bldg54', name: '五四楼', scene: 'bldg54', x: 250, y: 270, scale: .68 },
+      { id: 'power', art: 'power', name: '动力楼', scene: 'power', x: 1000, y: 265, scale: .68 },
       { id: 'bldg55', art: 'bldg55', name: '五五楼', scene: 'bldg55', x: 1010, y: 515, scale: .62 }
     ]);
   }
@@ -87,36 +87,8 @@
     const student = departed ? '' : studentMemory(890, 278, bladeInstalled);
 
     const furniture = `
-      <rect x="62" y="90" width="1156" height="474" fill="#b7b7aa" stroke="#4c4438" stroke-width="7"/>
-      <path d="M64 420H1216M640 92V420" stroke="#8d8f83" stroke-width="3"/>
-      <g id="classroom-windows">
-        <path d="M100 125H365V341H100Z" fill="#889b9d" stroke="#453f35" stroke-width="9"/>
-        <path d="M188 125V341M277 125V341M100 233H365" stroke="#555b56" stroke-width="7"/>
-        <path d="M112 137H353V329H112Z" fill="none" stroke="#c2c4b4" stroke-width="3" opacity=".55"/>
-        <path d="M101 342L31 480H407L365 342Z" fill="#d3c9aa" opacity=".24"/>
-      </g>
-      <g id="blackboard">
-        <rect x="739" y="112" width="405" height="172" fill="#4e5b58" stroke="#463c31" stroke-width="10"/>
-        <path d="M779 237Q846 145 921 215T1096 172M797 159H915M996 244H1100" fill="none" stroke="#b6b8a5" stroke-width="4" opacity=".7"/>
-        <path d="M764 294H1118" stroke="#392f27" stroke-width="7"/>
-      </g>
-      <g id="rear-desks" fill="#7b6a55" stroke="#4b3d30" stroke-width="5">
-        <path d="M111 410H326L350 463H87Z"/><path d="M131 461L116 548M311 461L328 548"/>
-        <path d="M929 392H1132L1154 446H908Z"/><path d="M944 444L930 532M1118 444L1135 532"/>
-      </g>
-      <g id="main-desk">
-        <path d="M278 447H930L984 524H234Z" fill="#826b50" stroke="#40342a" stroke-width="8"/>
-        <path d="M276 521L254 666M922 521L949 666" stroke="#4b3b2e" stroke-width="17"/>
-        <path d="M254 540H949" stroke="#b09874" stroke-width="3" opacity=".5"/>
-      </g>
-      ${model(586, 356, bladeInstalled)}
-      <g id="material-shelf">
-        <path d="M1013 489H1173V609H1013Z" fill="#6f6251" stroke="#40372d" stroke-width="7"/>
-        <path d="M1013 548H1173" stroke="#40372d" stroke-width="6"/>
-        ${materialsTaken ? '' : `<path d="M1033 519L1090 471L1102 483L1047 534Z" fill="#b4a27b" stroke="#514432" stroke-width="4"/>
-          <path d="M1090 527Q1126 474 1152 509L1112 542Z" fill="#7f9292" stroke="#455150" stroke-width="4"/>
-          <circle cx="1053" cy="579" r="16" fill="none" stroke="#b4a27b" stroke-width="5"/>`}
-      </g>`;
+      <image href="assets/interior-1959-bldg54.webp" x="0" y="0" width="1280" height="720"/>
+      ${model(586, 356, bladeInstalled)}`;
 
     let documents;
     let hotspots;
@@ -219,23 +191,7 @@
       back('map');
     return U.room('act2-power', state, {
       paperCut: true,
-      midground: `<rect x="47" y="78" width="1186" height="488" fill="#aeb4aa" stroke="#4b4439" stroke-width="8"/>
-        <path d="M48 385H1232M432 80V385M962 80V385" stroke="#878e83" stroke-width="3"/>
-        <path d="M448 104H932V144H448Z" fill="#727d79" stroke="#47473e" stroke-width="5"/>
-        <path d="M474 123H906" stroke="#bec0ac" stroke-width="3" stroke-dasharray="20 12"/>
-        ${record}${transmission}
-        <g id="note-memory-panel">
-          <rect x="1010" y="122" width="168" height="116" fill="#777f73" stroke="#453e33" stroke-width="6"/>
-          <path d="M1034 198V165M1084 198V145M1134 198V174" stroke="#c1b795" stroke-width="9"/>
-          <circle cx="1034" cy="213" r="7" fill="#b29a6d"/><circle cx="1084" cy="213" r="7" fill="#b29a6d"/><circle cx="1134" cy="213" r="7" fill="#b29a6d"/>
-          ${U.caption('低  高  中  低', 1094, 270, { size: 17 })}
-        </g>
-        <path d="M77 585H1203" stroke="#4b4135" stroke-width="9"/>
-        ${foldedPaper}
-        ${adjusted ? `<g transform="translate(1078 521)" fill="none" stroke="#7d6948" stroke-width="5">
-          <circle r="35"/><circle r="15"/><circle r="7"/>
-          <path d="M0-45V-34M32-32L24-24M45 0H34M32 32L24 24M0 45V34M-32 32L-24 24M-45 0H-34M-32-32L-24-24"/>
-        </g>` : ''}`,
+      midground: `<image href="assets/interior-1959-power.webp" x="0" y="0" width="1280" height="720"/>`,
       interactable: hotspots,
       overlay: adjusted ? `<g class="sound-wave" fill="none" stroke="#b5a67e" stroke-width="4" opacity=".55">
         <path d="M466 160Q650 72 839 160M424 142Q651 27 884 142"/>

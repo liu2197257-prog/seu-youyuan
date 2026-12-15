@@ -150,54 +150,8 @@
   }
   async function playSelfStory() {
     const lines = PineContent.dialogues.act3.selfAccount;
-    const ink = '#332e26';
-    const frame = html => `<svg class="cinematic-frame" viewBox="0 0 1280 720" width="100%" height="100%"><rect width="1280" height="720" fill="#cbbfa4"/>${html}<rect x="0" y="640" width="1280" height="80" fill="#241f19" opacity=".74"/></svg>`;
-    const drawings = [
-      // 1 树前站定 + 名字
-      frame(`<path d="M0 545H1280" stroke="#a6967c" stroke-width="4"/>
-        <path d="M120 310H1160V548H120Z" fill="none" stroke="#8d8169" stroke-width="3" opacity=".4"/>
-        ${PineArt.pine({ status: 'restoring', grafted: 3 }, { x: 470, y: 330, scale: 1.18, era: 'act4' })}
-        ${PineArt.keeper({ x: 870, y: 540, scale: .95, pose: 'stand', fading: true })}
-        <text x="870" y="612" text-anchor="middle" font-size="30" letter-spacing="6" font-family="SimSun,serif" fill="${ink}">刘长睿</text>`),
-      // 2 讲台 + 黑板
-      frame(`<rect x="300" y="110" width="680" height="330" fill="#5c5847" stroke="#373126" stroke-width="10"/>
-        <path d="M360 190H720M360 240H650M360 290H760M360 340H600" stroke="#ded3b4" stroke-width="6" opacity=".82"/>
-        <path d="M240 545H1040" stroke="#9a8d73" stroke-width="4"/>
-        <path d="M470 470H810L846 528H436Z" fill="#8b7555" stroke="#3f352a" stroke-width="6"/>
-        <path d="M486 528V606M794 528V606" stroke="#4a3d2e" stroke-width="12"/>
-        ${PineArt.keeper({ x: 860, y: 545, scale: .88, pose: 'stand', fading: true })}`),
-      // 3 后排学生剪影
-      frame(`<rect x="140" y="150" width="1000" height="250" fill="#b6aa8f" opacity=".38"/>
-        <path d="M390 150V400M640 150V400M890 150V400M140 275H1140" stroke="#8f846c" stroke-width="3" opacity=".45"/>
-        ${[240, 400, 560, 720, 880].map(x => `<rect x="${x - 75}" y="440" width="150" height="18" fill="#7d6a4e" stroke="#453a2c" stroke-width="4"/><path d="M${x - 66} 458V520M${x + 66} 458V520" stroke="#453a2c" stroke-width="7"/>`).join('')}
-        ${[200, 340, 480, 620, 760, 900].map((x, i) => `<g opacity=".55" fill="#3b362e"><circle cx="${x}" cy="${430 - (i % 2) * 6}" r="26"/><path d="M${x - 40} 500Q${x - 44} 452 ${x} 448Q${x + 44} 452 ${x + 40} 500Z"/></g>`).join('')}`),
-      // 4 那一位（略靠前、被窗光照到）
-      frame(`<rect x="140" y="150" width="1000" height="250" fill="#b6aa8f" opacity=".38"/>
-        <path d="M390 150V400M640 150V400M890 150V400M140 275H1140" stroke="#8f846c" stroke-width="3" opacity=".45"/>
-        <path d="M1090 120L820 520H560L900 120Z" fill="#f2e4ba" opacity=".22"/>
-        ${[240, 400, 560, 880].map(x => `<rect x="${x - 75}" y="440" width="150" height="18" fill="#7d6a4e" stroke="#453a2c" stroke-width="4"/><path d="M${x - 66} 458V520M${x + 66} 458V520" stroke="#453a2c" stroke-width="7"/>`).join('')}
-        ${[200, 340, 480, 880].map(x => `<g opacity=".5" fill="#3b362e"><circle cx="${x}" cy="430" r="26"/><path d="M${x - 40} 500Q${x - 44} 452 ${x} 448Q${x + 44} 452 ${x + 40} 500Z"/></g>`).join('')}
-        <g fill="#332e26"><circle cx="710" cy="408" r="30"/><path d="M664 500Q668 446 710 442Q752 446 756 500Z"/></g>
-        <path d="M690 420Q668 436 676 470" fill="none" stroke="#7a6748" stroke-width="3" opacity=".7"/>`),
-      // 5 恶疾：墨色散开
-      frame(`<rect x="820" y="130" width="300" height="270" fill="#b9ad92" stroke="#453a2c" stroke-width="6"/>
-        <path d="M970 130V400M820 265H1120" stroke="#453a2c" stroke-width="5"/>
-        ${PineArt.keeper({ x: 560, y: 540, scale: 1.02, pose: 'dissolve', dissolve: .82, fading: true })}
-        <path d="M700 200Q760 300 720 440" fill="none" stroke="#8d8169" stroke-width="2" stroke-dasharray="4 10" opacity=".6"/>`),
-      // 6 未完成图纸 + 空椅
-      frame(`<path d="M300 470H900L940 540H260Z" fill="#8b7555" stroke="#3f352a" stroke-width="7"/>
-        <path d="M330 540L318 640M860 540L874 640" stroke="#4a3d2e" stroke-width="12"/>
-        <g transform="translate(560 470) rotate(-4)"><rect x="-150" y="-70" width="300" height="120" fill="#d7c8a6" stroke="#6d5b43" stroke-width="4"/>
-          <path d="M-110 -38H60M-110 -12H100M-110 14H-30" stroke="#7c6a4f" stroke-width="4"/></g>
-        <g fill="none" stroke="#4a3d2e" stroke-width="7" opacity=".85"><path d="M960 500H1120V600H960Z"/><path d="M960 500V450M1120 500V450"/><path d="M960 600V650M1120 600V650"/></g>`),
-      // 7 递出年轮珀
-      frame(`<rect width="1280" height="720" fill="#b8ab90" opacity=".55"/>
-        ${PineArt.keeper({ x: 520, y: 545, scale: 1.06, pose: 'reach', fading: true })}
-        <path d="M690 470Q770 430 820 400" fill="none" stroke="#6d5b43" stroke-width="10" opacity=".45"/>
-        <g transform="translate(840 392)">${PineArt.amber({}, { x: 0, y: 0, scale: 1.45 })}</g>`)
-    ];
-    for (let i = 0; i < Math.min(lines.length, drawings.length); i += 1) {
-      await PineRenderer.cinematic(`${drawings[i]}<div class="cinematic-caption">${lines[i]}</div>`, 4000);
+    for (let i = 0; i < Math.min(lines.length, 7); i += 1) {
+      await PineRenderer.cinematic(`<img class="story-frame" src="assets/story-${i + 1}.webp" alt="">`, 4000);
     }
   }
   function mapTargets() {

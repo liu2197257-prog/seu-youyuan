@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* 真实玩家式完整通关：只点可见热区、物品栏、弹层按钮，键盘走图，指针拖拽。
  * 不调用 PineGame.dispatch 推进剧情（仅在断言时读取状态）。
  */
@@ -318,9 +318,8 @@ function check(name, ok, detail) {
     check('刻入第一圈', s.rings === 1, { rings: s.rings, buttons: await ev('__ui.buttons()') });
     if (await ev('__ui.modalOpen()')) await closeModal();
 
-    r = await click('沿松针光迹回到六朝松');
-    await sleep(350); await idle();
-    check('沿光迹回到树前', (await snap()).scene === 'act1_tree', r);
+    await backToMap('act1_map', '体育馆可返回地图');
+    await enterBuilding(640, 315, 'act1_tree', '经地图回到树前');
 
     r = await click('把年轮珀放入树干裂口');
     await rotateGraftTo(90);
