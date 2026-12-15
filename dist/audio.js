@@ -1,4 +1,5 @@
-﻿/* Offline procedural audio. Nothing is created before the player enables sound. */
+/* Offline audio: procedural sound effects + per-act looping music tracks (local m4a).
+ * Nothing is created before the player enables sound. */
 (function (global) {
   'use strict';
   let context = null, master = null, ambient = null;
@@ -79,101 +80,108 @@
     }
   }
 
-  /* 《欢乐颂》主题（贝多芬，旋律属公有领域）：古琴/筝拨弦 + 低音垫，四幕变奏。 */
-  const MUSIC_MELODY = [
-    [66,1],[66,1],[67,1],[69,1],
-    [69,1],[67,1],[66,1],[64,1],
-    [62,1],[62,1],[64,1],[66,1],
-    [66,1],[64,3],
-    [66,1],[66,1],[67,1],[69,1],
-    [69,1],[67,1],[66,1],[64,1],
-    [62,1],[62,1],[64,1],[66,1],
-    [64,1],[62,3]
-  ];
-  const MUSIC_ERAS = {
-    prologue: { tempo: 58, transpose: 0, lp: 1500, q: .7, pluck: .11, pad: .028 },
-    '1933':   { tempo: 66, transpose: -7, lp: 1300, q: .8, pluck: .12, pad: .030 },
-    '1959':   { tempo: 76, transpose: 0, lp: 2400, q: .6, pluck: .11, pad: .026 },
-    '1988':   { tempo: 84, transpose: 5, lp: 3000, q: .5, pluck: .10, pad: .024 },
-    '2002':   { tempo: 60, transpose: -5, lp: 1700, q: .7, pluck: .12, pad: .030 },
-    epilogue: { tempo: 54, transpose: 0, lp: 1400, q: .7, pluck: .10, pad: .030 }
+  /* 各幕循环背景乐：取自四段 mp4 的音轨（m4a/AAC）。
+   * 无编号=第一幕，(1)=第二幕，(2)=第三幕，(3)=第四幕；序章用第一幕，尾声用第四幕。
+   * 同一幕内切场景不重启；循环首尾与换幕都做淡入淡出。 */
+  const MUSIC_TRACKS = {
+    prologue: 'act1', '1933': 'act1',
+    '1959': 'act2', '1988': 'act3',
+    '2002': 'act4', epilogue: 'act4'
   };
-  const MUSIC_LEVEL = .5;
-  let musicBus = null, musicTimer = null, musicStep = 0, musicNext = 0, musicEra = 'prologue', musicParams = MUSIC_ERAS.prologue;
+  const MUSIC_LEVEL = .35;       // 总体音量（用户选定）
+  const MUSIC_TRACK_GAIN = {     // 实测 RMS 拉齐到第三幕，避免四幕响度差 12dB
+    act1: 2.17, act2: .49, act3: 1, act4: 1.03
+  };
+  const MUSIC_LOOP_EDGE = 1.2;   // 循环首尾淡入/淡出（秒）
+  const MUSIC_FADE_IN = 1.8;     // 开启声音/进入新幕的淡入（秒）
+  const MUSIC_FADE_OUT = .6;     // 换幕淡出（秒）
+  const MUSIC_TICK = 60;         // 音量包络刷新间隔（毫秒）
+  let musicEra = 'prologue';
+  let musicEl = null, musicTrack = '', musicGain = 0, musicRamp = null, musicTimer = null;
 
-  function midiFrequency(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
-  function musicPluck(freq, when, seconds, volume) {
-    const gain = context.createGain();
-    gain.gain.setValueAtTime(.0001, when);
-    gain.gain.exponentialRampToValueAtTime(volume, when + .012);
-    gain.gain.exponentialRampToValueAtTime(.0001, when + seconds);
-    const body = context.createOscillator(); body.type = 'triangle';
-    body.frequency.setValueAtTime(freq * 1.006, when);
-    body.frequency.exponentialRampToValueAtTime(freq, when + .09);
-    const overtone = context.createOscillator(); overtone.type = 'sine'; overtone.frequency.value = freq * 2.004;
-    const overtoneGain = context.createGain(); overtoneGain.gain.value = .2;
-    const filter = context.createBiquadFilter(); filter.type = 'lowpass';
-    filter.frequency.value = musicParams.lp; filter.Q.value = musicParams.q;
-    body.connect(gain); overtone.connect(overtoneGain); overtoneGain.connect(gain);
-    gain.connect(filter); filter.connect(musicBus);
-    body.start(when); overtone.start(when);
-    body.stop(when + seconds + .05); overtone.stop(when + seconds + .05);
+  function musicTrackFor(era) { return MUSIC_TRACKS[era] || MUSIC_TRACKS.prologue; }
+  function musicEdgeGain() {
+    if (!musicEl) return 0;
+    const duration = musicEl.duration;
+    if (!isFinite(duration) || duration <= 0) return 1;
+    const time = musicEl.currentTime;
+    const edge = Math.min(MUSIC_LOOP_EDGE, duration / 3);
+    const fadeIn = time < edge ? time / edge : 1;
+    const fadeOut = duration - time < edge ? (duration - time) / edge : 1;
+    return Math.max(0, Math.min(1, Math.min(fadeIn, fadeOut)));
   }
-  function musicPad(when, seconds) {
-    const root = midiFrequency(38 + musicParams.transpose);
-    [root, root * 1.5].forEach((freq, index) => {
-      const osc = context.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
-      const gain = context.createGain();
-      gain.gain.setValueAtTime(.0001, when);
-      gain.gain.linearRampToValueAtTime(musicParams.pad * (index ? .5 : 1), when + seconds * .3);
-      gain.gain.linearRampToValueAtTime(.0001, when + seconds * 1.05);
-      osc.connect(gain); gain.connect(musicBus);
-      osc.start(when); osc.stop(when + seconds * 1.1);
-    });
+  function applyMusicVolume() {
+    if (!musicEl) return;
+    const trackGain = MUSIC_TRACK_GAIN[musicTrack] || 1;
+    const volume = MUSIC_LEVEL * trackGain * musicGain * musicEdgeGain();
+    try { musicEl.volume = Math.max(0, Math.min(1, volume)); } catch (_) {}
+  }
+  function ensureMusicTimer() {
+    if (!musicTimer) musicTimer = setInterval(musicTick, MUSIC_TICK);
+  }
+  function stopMusicTimer() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
   }
   function musicTick() {
-    if (!musicBus || !musicParams) return;
-    const now = context.currentTime;
-    while (musicNext < now + .45) {
-      const entry = MUSIC_MELODY[musicStep % MUSIC_MELODY.length];
-      const seconds = entry[1] * 60 / musicParams.tempo;
-      if (entry[0]) musicPluck(midiFrequency(entry[0] + musicParams.transpose), musicNext, Math.min(seconds * 1.7, 2.4), musicParams.pluck);
-      if (musicStep % 8 === 0) musicPad(musicNext, seconds * 8);
-      musicNext += seconds;
-      musicStep += 1;
+    if (musicRamp) {
+      const progress = musicRamp.duration <= 0 ? 1 : Math.min(1, (Date.now() - musicRamp.start) / musicRamp.duration);
+      musicGain = musicRamp.from + (musicRamp.to - musicRamp.from) * progress;
+      if (progress >= 1) {
+        const done = musicRamp.done;
+        musicRamp = null;
+        if (done) done();
+      }
     }
+    applyMusicVolume();
+  }
+  function rampMusicGain(target, duration, done) {
+    musicRamp = { from: musicGain, to: target, start: Date.now(), duration, done };
+    ensureMusicTimer();
   }
   function startMusic() {
-    if (!enabled || !ensure() || musicBus) return;
-    musicBus = context.createGain();
-    musicBus.gain.setValueAtTime(.0001, context.currentTime);
-    musicBus.gain.linearRampToValueAtTime(MUSIC_LEVEL, context.currentTime + 1.8);
-    musicBus.connect(master);
-    musicParams = MUSIC_ERAS[musicEra] || MUSIC_ERAS.prologue;
-    musicStep = 0; musicNext = context.currentTime + .25;
-    musicTimer = setInterval(musicTick, 220);
-    musicTick();
+    if (!enabled) return;
+    const track = musicTrackFor(musicEra);
+    if (!musicEl) {
+      musicEl = new global.Audio();
+      musicEl.preload = 'auto';
+      musicEl.loop = true;
+    }
+    if (musicTrack !== track) {
+      musicTrack = track;
+      try { musicEl.pause(); } catch (_) {}
+      musicEl.src = 'assets/audio/' + track + '.m4a';
+      musicGain = 0; musicRamp = null;
+    }
+    try { const promise = musicEl.play(); if (promise && promise.catch) promise.catch(() => {}); } catch (_) {}
+    ensureMusicTimer();
+    rampMusicGain(1, MUSIC_FADE_IN);
   }
   function stopMusic() {
-    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-    if (!musicBus) return;
-    const bus = musicBus; musicBus = null;
-    try { bus.gain.cancelScheduledValues(context.currentTime); bus.gain.setTargetAtTime(.0001, context.currentTime, .12); } catch (_) {}
-    setTimeout(() => { try { bus.disconnect(); } catch (_) {} }, 600);
+    musicRamp = null; musicGain = 0;
+    if (musicEl) {
+      try { musicEl.pause(); musicEl.currentTime = 0; } catch (_) {}
+      applyMusicVolume();
+    }
+    stopMusicTimer();
   }
   function setMusicEra(era) {
-    if (!era || era === musicEra) return;
+    if (!era) return;
+    if (era === musicEra) {
+      if (enabled && (!musicEl || musicEl.paused)) startMusic();
+      return;
+    }
     musicEra = era;
-    if (!musicBus) { if (enabled) startMusic(); return; }
-    try {
-      musicBus.gain.cancelScheduledValues(context.currentTime);
-      musicBus.gain.setTargetAtTime(MUSIC_LEVEL * .12, context.currentTime, .2);
-    } catch (_) {}
-    musicParams = MUSIC_ERAS[era] || MUSIC_ERAS.prologue;
-    setTimeout(() => {
-      if (!musicBus) return;
-      try { musicBus.gain.setTargetAtTime(MUSIC_LEVEL, context.currentTime, .4); } catch (_) {}
-    }, 500);
+    if (!enabled) {
+      musicRamp = null; musicGain = 0;
+      if (musicEl) { try { musicEl.pause(); } catch (_) {} }
+      return;
+    }
+    if (!musicEl) { startMusic(); return; }
+    rampMusicGain(0, MUSIC_FADE_OUT, () => {
+      if (!enabled) return;
+      try { musicEl.pause(); } catch (_) {}
+      startMusic();
+    });
   }
   function startAmbient() {
     if (!enabled || ambient || !ensure()) return;
@@ -191,8 +199,9 @@
   async function toggle() {
     if (!enabled) {
       if (!ensure()) return false;
-      try { await context.resume(); } catch (_) { return false; }
-      enabled = true; master.gain.value = .22; startMusic();
+      enabled = true; master.gain.value = .22;
+      startMusic();
+      try { await context.resume(); } catch (_) { enabled = false; stopMusic(); return false; }
     } else {
       enabled = false; stopAll(); stopMusic();
       if (context) { try { await context.suspend(); } catch (_) {} }
@@ -202,7 +211,7 @@
   global.PineAudio = {
     toggle, play, stopAll, stopAmbient, stopMusic, fourNotes, setMusicEra,
     get musicEra() { return musicEra; },
-    get musicPlaying() { return !!musicBus; },
+    get musicPlaying() { return !!musicEl && !musicEl.paused; },
     get enabled() { return enabled; },
     notes: notes.slice()
   };
