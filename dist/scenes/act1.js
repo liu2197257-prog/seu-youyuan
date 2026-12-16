@@ -89,6 +89,7 @@
       <text x="20" y="96" fill="${ink}" font-size="16" font-family="SimSun,serif">3  机械图册</text>
       <path d="M161 43H260M161 67H260M161 91H260" stroke="#9a896c" stroke-width="2"/>
     </g>`;
+    const bookSlip = bookOpen && !joined ? '<path d="M653 393l54 9-18 48-46-13Z" fill="#c7b893" stroke="#584735" stroke-width="3" stroke-dasharray="8 3"/>' : '';
     const desk = `<g stroke="${ink}" stroke-width="7">
       <path d="M465 350H850V490H465Z" fill="#9b896b"/><path d="M490 490H825V590H490Z" fill="#88765c"/>
       <path d="M500 505H680V572H500Z" fill="${drawerOpen ? '#6d5d48' : '#a29173'}"/>
@@ -114,7 +115,8 @@
       <path d="M940 408l28 20m-38-8 30 20m154-29-28 20m38-7-30 20" fill="none"/></g>` : '';
     return U.room('act1-library', state, {
       paperCut: true,
-      midground: window + shelves + loanCard + desk + book + firstFragment + secondFragment + rack + gear,
+      backdrop: 'interior-act1-library',
+      midground: bookSlip + firstFragment + secondFragment + (drawerOpen ? `<g stroke="${ink}" stroke-width="7"><path d="M500 505H680V572H500Z" fill="#6d5d48"/><path d="M700 505H815V572H700Z" fill="#756149"/></g>` : '') + gear,
       interactable:
         U.hotspot('bookAcoustics', '查看《声学札记》的圆形书脊图案', 100, 175, 90, 140, 'SHOW_DOCUMENT', { id: 'bookAcoustics' }) +
         U.hotspot('bookWindows', '查看《窗格集》的三角形书脊图案', 200, 175, 90, 140, 'SHOW_DOCUMENT', { id: 'bookWindows' }) +
@@ -145,6 +147,9 @@
         <circle class="note-dot${active === note ? ' active' : ''}" cx="${x}" cy="${top - 26}" r="10" fill="#80613c"/>
         ${U.caption(label, x, top + height + 30, { size: 18 })}</g>`;
     }
+    function noteDot(note, x, top) {
+      return `<g class="plate-group" data-note="${note}"><circle class="note-dot${active === note ? ' active' : ''}" cx="${x}" cy="${top - 26}" r="10" fill="#80613c"/></g>`;
+    }
     const seats = `<g fill="#776a55" stroke="${ink}" stroke-width="5">
       ${[250, 405, 560, 715, 870, 1025].map(x => `<path d="M${x} 555h105v75H${x}Z"/><path d="M${x + 10} 630v45m85-45v45" fill="none"/>`).join('')}
     </g><path d="M200 535H1190" stroke="${ink}" stroke-width="8"/>`;
@@ -160,12 +165,8 @@
     const gear = solved && !gearGone ? PineArt.gear('sound', { x: 680, y: 596, scale: .68, era: 'act1' }) : '';
     return U.room('act1-hall', state, {
       paperCut: true,
-      midground: `<path d="M135 85H1145V455H135Z" fill="#aaa18c" stroke="${ink}" stroke-width="9"/>
-        <path d="M155 105H1125V430H155Z" fill="#c8bda4" stroke="${ink}" stroke-width="5"/>
-        <path d="M150 90Q260 210 175 438H85V90ZM1130 90Q1020 210 1105 438H1195V90Z" fill="#695c4b" stroke="${ink}" stroke-width="7"/>
-        <path d="M175 430H1105V485H175Z" fill="#8d795c" stroke="${ink}" stroke-width="8"/>
-        ${plate('low', 605, 245, 170, '低')}${plate('mid', 785, 285, 130, '中')}${plate('high', 965, 320, 95, '高')}
-        ${looseMallet}${stand}${seats}${record}${bell}${gear}`,
+      backdrop: 'interior-act1-hall',
+      midground: `${noteDot('low', 605, 245)}${noteDot('mid', 785, 285)}${noteDot('high', 965, 320)}${looseMallet}${stand}${gear}`,
       interactable:
         (!malletGone ? U.hotspot('mallet', '拾取舞台边的木槌', 190, 420, 150, 110, 'TAKE', { item: 'mallet' }) : '') +
         U.hotspot('malletStand', '把木槌装回支架', 365, 330, 140, 175, 'USE_ON_TARGET', { target: 'malletStand' }) +
@@ -176,7 +177,7 @@
         U.hotspot('smallBell', '播放小铃的低高中低示范', 1060, 550, 140, 105, 'PLAY_NOTES') +
         (solved && !gearGone ? U.hotspot('soundGear', '取得声波纹齿轮', 600, 550, 160, 105, 'TAKE', { item: 'soundGear' }) : '') +
         backToMap(),
-      overlay: '<path d="M1110 70L1010 545H1220L1160 70Z" fill="#e2d4a9" opacity=".25"/><path d="M1075 545H1195" stroke="#d8c794" stroke-width="7" opacity=".55"/>',
+      overlay: '',
       character: ''
     });
   }
@@ -188,25 +189,15 @@
     const soundInstalled = flag(state, ['soundGearInstalled', 'soundSlotFilled']) || device.soundGear === true || slots.sound === 'soundGear';
     const amberInstalled = flag(state, ['amberInstalled', 'deviceAmberInstalled']) || device.amber === true;
     const carved = flag(state, ['act1Carved', 'ringCarved', 'deviceComplete']) || ((state.amber || {}).rings || 0) > 0;
-    const mechanism = PineArt.device('act1', {
-      x: 650, y: 365, scale: 1.05, era: 'act1',
-      window: windowInstalled, sound: soundInstalled, amber: amberInstalled, complete: carved
-    });
     return U.room('act1-gym', state, {
       paperCut: true,
-      midground: `<path d="M65 105H1215V555H65Z" fill="#b7ad96" stroke="${ink}" stroke-width="9"/>
-        <path d="M110 150H1170M110 150V95M350 150V95M590 150V95M830 150V95M1070 150V95" stroke="${ink}" stroke-width="6"/>
-        <path d="M120 555H1160M640 555V700M260 610H1020" fill="none" stroke="#81745d" stroke-width="5"/>
-        <path d="M195 465H1105L1060 610H240Z" fill="#89775a" stroke="${ink}" stroke-width="9"/>
-        <path d="M260 610L245 675M1040 610L1055 675" stroke="${ink}" stroke-width="10"/>
-        ${mechanism || ''}
+      backdrop: 'interior-act1-gym',
+      midground: `
         <g>${windowInstalled ? PineArt.gear('window', { x: 325, y: 355, scale: .75, era: 'act1' }) : motif('window', 325, 355, 72)}</g>
         <g>${soundInstalled ? PineArt.gear('sound', { x: 835, y: 355, scale: .75, era: 'act1' }) : motif('wave', 835, 355, 42)}</g>
         <ellipse cx="600" cy="355" rx="68" ry="82" fill="#5e513e" stroke="${ink}" stroke-width="7"/>
         <ellipse cx="600" cy="355" rx="45" ry="58" fill="none" stroke="#9a8154" stroke-width="4"/>
-        <path d="M1050 350h62v105h-62M1112 400h45" fill="none" stroke="${ink}" stroke-width="12"/>
-        ${U.caption('窗格纹', 325, 470, { size: 19 })}${U.caption('年轮珀凹槽', 600, 470, { size: 18 })}${U.caption('声波纹', 835, 470, { size: 19 })}${U.caption('手柄', 1090, 490, { size: 18 })}
-        ${U.caption('学生机械演示 · 旧展示台', 650, 640, { size: 18 })}`,
+        ${amberInstalled ? PineArt.amber({ rings: ((state.amber || {}).rings || 0), grafted: 0 }, { x: 600, y: 350, scale: .62, era: 'act1' }) : ''}`,
       interactable:
         U.hotspot('windowSlot', '把窗格纹齿轮装入对应槽位', 230, 260, 190, 190, 'USE_ON_TARGET', { target: 'windowSlot' }) +
         U.hotspot('amberSlot', '把年轮珀嵌入中央凹槽', 505, 260, 190, 190, 'USE_ON_TARGET', { target: 'amberSlot' }) +

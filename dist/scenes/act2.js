@@ -57,16 +57,76 @@
     </g>`;
   }
 
+
+  // 墨色背影剪影：与守忆者同一套墨影语言，不带五官。
+  function inkBackBust(options) {
+    options = options || {};
+    const coat = options.coat || '#39332a';
+    const hair = options.hair || '#2c2721';
+    const reach = !!options.reach;
+    const leftArm = reach
+      ? `<path d="M-50 72Q-112 78-176 112" fill="none" stroke="#211d18" stroke-width="23" stroke-linecap="round"/>
+         <path d="M-50 72Q-112 78-176 112" fill="none" stroke="${coat}" stroke-width="16" stroke-linecap="round"/>
+         <path d="M-180 108l-16 10q-8 6-3 15l14 8 14-14z" fill="#2f2a23" stroke="#211d18" stroke-width="4"/>`
+      : `<path d="M-52 66Q-68 98-62 136" fill="none" stroke="#211d18" stroke-width="20" stroke-linecap="round"/>
+         <path d="M-52 66Q-68 98-62 136" fill="none" stroke="${coat}" stroke-width="14" stroke-linecap="round"/>
+         <ellipse cx="-62" cy="140" rx="7.5" ry="9" fill="#2f2a23" stroke="#211d18" stroke-width="3"/>`;
+    const rightArm = `<path d="M52 66Q68 98 62 136" fill="none" stroke="#211d18" stroke-width="20" stroke-linecap="round"/>
+      <path d="M52 66Q68 98 62 136" fill="none" stroke="${coat}" stroke-width="14" stroke-linecap="round"/>
+      <ellipse cx="62" cy="140" rx="7.5" ry="9" fill="#2f2a23" stroke="#211d18" stroke-width="3"/>`;
+    return `${leftArm}${rightArm}
+      <path d="M-64 133Q-58 80-30 60L-22 45H22L30 61Q61 77 66 133Z" fill="${coat}" stroke="#211d18" stroke-width="5"/>
+      <path d="M-20 46Q0 55 20 46" fill="none" stroke="#211d18" stroke-width="4"/>
+      <path d="M0 64V128" stroke="#1d1915" stroke-width="3" opacity=".55"/>
+      <path d="M-36 88q9 14 5 30M37 90q-8 12-4 28" fill="none" stroke="#1d1915" stroke-width="2.6" opacity=".4" stroke-linecap="round"/>
+      <path d="M-11 30H11V48H-11Z" fill="#3a332a" stroke="#211d18" stroke-width="3.5"/>
+      <path d="M-21 60Q-8 68 0 68Q10 68 21 60" fill="none" stroke="#5a4d3b" stroke-width="2" opacity=".45"/>
+      <path d="M-27 -4Q-35-38-2-45Q30-41 31-9Q32 9 22 27Q9 38-3 37Q-21 32-27 12Z" fill="${hair}" stroke="#211d18" stroke-width="4"/>
+      <g fill="none" stroke="#5b4e3c" stroke-width="2.2" opacity=".38" stroke-linecap="round">
+        <path d="M-15-32Q3-41 18-30M-22-16Q-6-24 10-19M-18 3Q-4-4 12 2"/>
+      </g>`;
+  }
+
+  function inkBackFigure(options) {
+    options = options || {};
+    const coat = options.coat || '#39332a';
+    const hair = options.hair || '#2c2721';
+    const withSuitcase = !!options.suitcase;
+    const leftArm = `<path d="M-34 56Q-47 94-43 142" fill="none" stroke="#211d18" stroke-width="18" stroke-linecap="round"/>
+      <path d="M-34 56Q-47 94-43 142" fill="none" stroke="${coat}" stroke-width="13" stroke-linecap="round"/>
+      <ellipse cx="-43" cy="146" rx="7" ry="9" fill="#2f2a23" stroke="#211d18" stroke-width="3"/>`;
+    const rightArm = withSuitcase
+      ? `<path d="M34 56Q54 80 54 110" fill="none" stroke="#211d18" stroke-width="20" stroke-linecap="round"/>
+         <path d="M34 56Q54 80 54 110" fill="none" stroke="${coat}" stroke-width="14" stroke-linecap="round"/>
+         <ellipse cx="54" cy="114" rx="7.5" ry="9" fill="#2f2a23" stroke="#211d18" stroke-width="3"/>`
+      : `<path d="M34 56Q47 94 43 142" fill="none" stroke="#211d18" stroke-width="18" stroke-linecap="round"/>
+         <path d="M34 56Q47 94 43 142" fill="none" stroke="${coat}" stroke-width="13" stroke-linecap="round"/>
+         <ellipse cx="43" cy="146" rx="7" ry="9" fill="#2f2a23" stroke="#211d18" stroke-width="3"/>`;
+    const suitcase = withSuitcase ? `<g transform="translate(58 115)">
+        <path d="M6-14Q6-36 24-36Q42-36 42-14" fill="none" stroke="#3a2f23" stroke-width="6"/>
+        <path d="M0 0H62V73H0Z" fill="#6f593f" stroke="#2f261c" stroke-width="5"/>
+        <path d="M0 18H62M0 55H62" stroke="#4e3d2b" stroke-width="2" opacity=".6"/>
+        <path d="M31 0V18M31 55V73" stroke="#4e3d2b" stroke-width="2" opacity=".6"/>
+      </g>` : '';
+    return `${leftArm}${rightArm}
+      <path d="M-42 150Q-44 72-22 51H22Q45 74 43 150Z" fill="${coat}" stroke="#211d18" stroke-width="5"/>
+      <path d="M-18 52Q0 60 18 52" fill="none" stroke="#211d18" stroke-width="4"/>
+      <path d="M0 64V145" stroke="#1d1915" stroke-width="3" opacity=".5"/>
+      <path d="M-34 84q7 16 4 30M36 88q-7 14-4 28" fill="none" stroke="#1d1915" stroke-width="2.6" opacity=".4" stroke-linecap="round"/>
+      <path d="M-32 148Q-37 186-31 217H-10Q-6 184-8 148Z" fill="#2f2a23" stroke="#211d18" stroke-width="4"/>
+      <path d="M8 148Q6 184 10 217H31Q37 186 32 148Z" fill="#2f2a23" stroke="#211d18" stroke-width="4"/>
+      <path d="M-32 214Q-43 224-31 231H-7Q-2 223-9 213Z" fill="#241f1a" stroke="#211d18" stroke-width="3.5"/>
+      <path d="M9 213Q2 223 7 231H31Q43 224 32 214Z" fill="#241f1a" stroke="#211d18" stroke-width="3.5"/>
+      <path d="M-11 30H11V48H-11Z" fill="#3a332a" stroke="#211d18" stroke-width="3.5"/>
+      <path d="M-26 -4Q-33-30-2-35Q29-31 30-7Q31 9 21 24Q9 34-3 33Q-20 28-26 10Z" fill="${hair}" stroke="#211d18" stroke-width="4"/>
+      <g fill="none" stroke="#5b4e3c" stroke-width="2" opacity=".36" stroke-linecap="round">
+        <path d="M-14-24Q3-32 17-23M-20-10Q-5-17 10-12"/>
+      </g>
+      ${suitcase}`;
+  }
+
   function studentMemory(x, y, smiling) {
-    return `<g id="student-memory" class="memory-figure" transform="translate(${x} ${y})" opacity=".66">
-      <path d="M-58 132Q-50 70-22 55L-17 25H20L24 57Q58 73 68 132Z" fill="#536063" stroke="#3c4140" stroke-width="5"/>
-      <path d="M-23 21Q-28-27 5-37Q39-29 31 10L20 34H-12Z" fill="#8c8676" stroke="#41413b" stroke-width="5"/>
-      <path d="M-27-4Q-23-40 8-42Q35-36 37-10Q10-23-27-4Z" fill="#3f4442"/>
-      <path d="M-19 53L1 75L24 54M1 75V126" fill="none" stroke="#b1aa94" stroke-width="4"/>
-      ${smiling ? `<path d="M-4 12Q6 20 16 11" fill="none" stroke="#504b40" stroke-width="3"/>
-        <path d="M-40 81L-75 112M45 83L79 110" stroke="#536063" stroke-width="17" stroke-linecap="round"/>` : `<path d="M-34 75L-75 121M39 77L77 118" stroke="#536063" stroke-width="18" stroke-linecap="round"/>
-        <path d="M-18 7L-4 11M13 10L26 6" stroke="#4e4a40" stroke-width="3"/>`}
-    </g>`;
+    return `<g id="student-memory" class="memory-figure" transform="translate(${x} ${y})" opacity=".66">${inkBackBust({ coat: '#3b342b' })}</g>`;
   }
 
   function map(state, runtime) {
@@ -172,14 +232,7 @@
       </g>` : `<path d="M67 82L118 54" stroke="#9b7659" stroke-width="5" stroke-dasharray="7 6"/>`}
       <path d="M-251 133H271" stroke="#baa683" stroke-width="3"/>
     </g>`;
-    const teacher = teacherMemory ? `<g id="teacher-memory" class="memory-figure" opacity=".57">
-      <path d="M983 476Q988 362 1031 343Q1076 363 1092 476Z" fill="#4d5756" stroke="#393f3c" stroke-width="6"/>
-      <path d="M1013 328Q1007 280 1038 269Q1071 281 1062 323L1046 343H1024Z" fill="#8a8371" stroke="#45443b" stroke-width="5"/>
-      <path d="M1009 294Q1017 259 1044 263Q1068 270 1070 294" fill="#454842"/>
-      <path d="M1006 374L929 429L840 440" fill="none" stroke="#4d5756" stroke-width="20" stroke-linecap="round"/>
-      <path d="M829 430L858 423L870 444L839 453Z" fill="#9b8969" stroke="#4c4032" stroke-width="4"/>
-      <path d="M1070 388L1127 449" stroke="#4d5756" stroke-width="18" stroke-linecap="round"/>
-    </g>` : '';
+    const teacher = teacherMemory ? `<g id="teacher-memory" class="memory-figure" opacity=".57" transform="translate(1038 325)">${inkBackBust({ coat: '#39332a', hair: '#3d362d', reach: true })}</g>` : '';
     const foldedPaper = teacherMemory ? `<g id="paper-in-model-base">
       <path d="M869 523L936 507L974 528L906 545Z" fill="#d0c09d" stroke="#66533d" stroke-width="3"/>
       <path d="M869 523L922 527L936 507M922 527L906 545" fill="none" stroke="#958064" stroke-width="2"/>
@@ -203,26 +256,9 @@
 
   function fragmentFigure(kind) {
     if (kind === 'departing') {
-      return `<g id="young-student-leaving" class="memory-figure" opacity=".58" transform="translate(545 280)">
-        <path d="M-39 155Q-43 60-13 43H22Q49 73 51 155Z" fill="#526164" stroke="#3b4443" stroke-width="5"/>
-        <path d="M-18 35Q-27-7 3-19Q34-10 29 28L15 45H-8Z" fill="#888374" stroke="#43433c" stroke-width="5"/>
-        <path d="M-21 3Q-14-26 11-23Q33-16 34 5" fill="#414743"/>
-        <path d="M-25 154L-49 232M31 154L61 224" stroke="#485758" stroke-width="18" stroke-linecap="round"/>
-        <path d="M-33 76L-85 139M40 75L84 128" stroke="#526164" stroke-width="16" stroke-linecap="round"/>
-        <path d="M65 117H127V190H65Z" fill="#725d46" stroke="#3e3329" stroke-width="6"/>
-        <path d="M79 117Q79 91 96 91Q113 91 113 117" fill="none" stroke="#44382c" stroke-width="6"/>
-        <path d="M-110 231H-45M45 224H112" stroke="#485758" stroke-width="12" stroke-linecap="round"/>
-      </g>`;
+      return `<g id="young-student-leaving" class="memory-figure" opacity=".58" transform="translate(545 280)">${inkBackFigure({ coat: '#3b352c', suitcase: true })}</g>`;
     }
-    return `<g id="returned-student" class="memory-figure" opacity=".63" transform="translate(547 278)">
-      <path d="M-42 157Q-43 63-14 43H22Q49 71 48 157Z" fill="#586364" stroke="#3b4240" stroke-width="5"/>
-      <path d="M-19 35Q-26-7 3-18Q34-9 29 28L15 44H-8Z" fill="#898374" stroke="#43433c" stroke-width="5"/>
-      <path d="M-22 3Q-14-25 11-22Q33-15 34 6" fill="#424743"/>
-      <path d="M-24 156L-38 231M29 156L38 231" stroke="#4a5757" stroke-width="17" stroke-linecap="round"/>
-      <path d="M-33 77L-67 151M37 77L70 145" stroke="#586364" stroke-width="16" stroke-linecap="round"/>
-      <path d="M64 135Q78 126 88 141L79 160L65 154Z" fill="#8c8371" stroke="#49453b" stroke-width="3"/>
-      <path d="M-52 231H-20M23 231H57" stroke="#485353" stroke-width="11" stroke-linecap="round"/>
-    </g>`;
+    return `<g id="returned-student" class="memory-figure" opacity=".63" transform="translate(547 278)">${inkBackFigure({ coat: '#3d372e' })}</g>`;
   }
 
   function device(state) {
@@ -308,14 +344,7 @@
     const keeper = PineArt.keeper({ x: keeperX, y: 453, scale: 1.06, opacity: .76, pose: keeperPose, className: 'quiet-pulse' });
     const converged = U.flag(state, ['b55United', 'convergenceComplete']) || Boolean(state.act && state.act.steps && state.act.steps.b3);
     // 汇合之后，裂口旁站着一个更小、无脸、抬头看树的学生影（与守忆者同一套墨影语言）
-    const identityShadow = converged ? `<g id="young-student-in-trunk" class="memory-figure" transform="translate(686 592) scale(.55)" opacity=".45">
-      <path d="M-30 0Q-34-42-14-58Q-4-64 4-62Q26-56 30-38Q33-18 32 0Z" fill="#4a453e" stroke="#2f2b25" stroke-width="4"/>
-      <path d="M-27-60Q-31-84-6-92Q22-86 24-62Q18-46 6-44Q-12-46-27-60Z" fill="#3c3832" stroke="#2f2b25" stroke-width="3.4"/>
-      <path d="M-26-88Q-30-108-8-118Q16-114 20-94" fill="#3c3832" stroke="#2f2b25" stroke-width="3.2"/>
-      <path d="M-27-58L-40-30M29-58L42-32" stroke="#4a453e" stroke-width="9" stroke-linecap="round"/>
-      <path d="M-40-30L-44-6M42-32L46-8" stroke="#4a453e" stroke-width="7" stroke-linecap="round"/>
-      <path d="M-32 0Q-36 20-26 34Q0 42 26 34Q36 20 32 0" fill="none" stroke="#3f3a33" stroke-width="5" stroke-linecap="round"/>
-    </g>` : '';
+    const identityShadow = converged ? `<g id="young-student-in-trunk" class="memory-figure" transform="translate(686 555) scale(.42)" opacity=".45">${inkBackBust({ coat: '#3a332a' })}</g>` : '';
     const treeArt = PineArt.pine({ status: 'restoring', grafted: grafted ? 2 : 1 }, {
       x: 600, y: 354, scale: 1.52, era: 'act2'
     });

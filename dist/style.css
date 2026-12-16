@@ -1,4 +1,4 @@
-﻿/* 六朝松：所有视觉均为本地 CSS / SVG，无外部资源。 */
+/* 六朝松：所有视觉均为本地 CSS / SVG，无外部资源。 */
 :root {
   color-scheme: light;
   --ink: #382d25;
@@ -235,17 +235,14 @@ body.force-landscape .force-hint { display: block; }
 
 
 /* ---------- 2026-12-16 一批修改：内景暖纸调、走马灯、年代转场、接合转场 ---------- */
-/* 未重画成插画的 6 个室内场景：在保留原有谜题元素的前提下统一按外景暖纸/墨线调色 */
-#scene svg[data-scene="act1-library"] .paper-cut,
-#scene svg[data-scene="act1-hall"] .paper-cut,
-#scene svg[data-scene="act1-gym"] .paper-cut,
+/* 尚未重画成插画的 3 个室内场景：在保留原有谜题元素的前提下统一按外景暖纸/墨线调色 */
 #scene svg[data-scene="act2-bldg55"] .paper-cut,
 #scene svg[data-scene="act3-frontyard"] .paper-cut,
 #scene svg[data-scene="act3-alumni"] .paper-cut {
   filter: sepia(.35) saturate(.82) contrast(1.05) brightness(1.02);
 }
 
-.story-frame { display: block; width: 100%; height: 100%; object-fit: contain; background: #12100b; }
+.story-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; background: #12100b; }
 
 /* 年代转场（晨光纸雕） */
 .era-transition { position: absolute; inset: 0; overflow: hidden; background: #14150f; font-family: "STSong", "Songti SC", "SimSun", "Noto Serif CJK SC", serif; }

@@ -298,12 +298,114 @@
     const arc=(from,to,r1,r2)=>{const [x1,y1]=polar(from,r1),[x2,y2]=polar(to,r1),[x3,y3]=polar(to,r2),[x4,y4]=polar(from,r2);
       return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r1} ${r1} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}L${x3.toFixed(1)} ${y3.toFixed(1)}A${r2} ${r2} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)}Z`;};
     const statusText = solved ? '接合完成' : `还差 ${diff}°`;
+    const polarLocal = (deg, r) => [Math.sin(deg * Math.PI / 180) * r, -Math.cos(deg * Math.PI / 180) * r];
+    let ticks = '';
+    for (let k = 0; k < 12; k += 1) {
+      const a = k * 30, major = k % 3 === 0;
+      const p1 = polarLocal(a, major ? 95 : 99), p2 = polarLocal(a, major ? 109 : 108);
+      ticks += `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" stroke-width="${major ? 3.8 : 2.2}" opacity="${major ? .6 : .34}"/>`;
+    }
+    let arms = '';
+    for (let k = 0; k < 4; k += 1) {
+      arms += `<g transform="rotate(${k * 90})"><path d="M0 -151L-7 -135H7Z" fill="#e6cb96" stroke="#2a2015" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 -132V-114" fill="none" stroke="#efd08b" stroke-width="6" stroke-linecap="round"/></g>`;
+    }
+    const needle = 'M0 -86 L7.5 -68 L0 -50 L-7.5 -68Z';
+    const dialSvg = `<svg class="puzzle-svg" viewBox="0 0 1000 540" role="img" aria-label="年轮接合转盘">
+      <defs>
+        <radialGradient id="gBg" cx="50%" cy="50%" r="70%">
+          <stop offset="0" stop-color="#3d3526"/><stop offset=".6" stop-color="#2a251b"/><stop offset="1" stop-color="#1b1811"/>
+        </radialGradient>
+        <linearGradient id="gTrunk" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#3f3223"/><stop offset=".35" stop-color="#6f583d"/>
+          <stop offset=".62" stop-color="#7c6243"/><stop offset="1" stop-color="#3b2e20"/>
+        </linearGradient>
+        <radialGradient id="gRingWood" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stop-color="#a17f56"/><stop offset=".45" stop-color="#6d4f2f"/>
+          <stop offset="1" stop-color="#3b2a18"/>
+        </radialGradient>
+        <radialGradient id="gRecess" cx="42%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#6d5435"/><stop offset="1" stop-color="#382818"/>
+        </radialGradient>
+        <radialGradient id="gHub" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#937046"/><stop offset="1" stop-color="#3d2c1a"/>
+        </radialGradient>
+        <radialGradient id="gAmber" cx="38%" cy="32%" r="70%">
+          <stop offset="0" stop-color="#ffe0a8"/><stop offset=".45" stop-color="#d99c52"/>
+          <stop offset="1" stop-color="#985b26"/>
+        </radialGradient>
+        <linearGradient id="gNeedle" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c9a36e"/><stop offset="1" stop-color="#7d562f"/>
+        </linearGradient>
+        <radialGradient id="gVig" cx="50%" cy="45%" r="75%">
+          <stop offset=".55" stop-color="#0b0906" stop-opacity="0"/>
+          <stop offset="1" stop-color="#0b0906" stop-opacity=".55"/>
+        </radialGradient>
+        <filter id="gBlur"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="gGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="gGrain">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" stitchTiles="stitch"/>
+          <feColorMatrix type="matrix" values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .35 0"/>
+        </filter>
+      </defs>
+      <rect width="1000" height="540" fill="url(#gBg)"/>
+      <g fill="none" stroke="#d8b77a" opacity=".07">
+        <circle cx="520" cy="280" r="210"/><circle cx="520" cy="280" r="238"/>
+        <circle cx="520" cy="280" r="268"/>
+      </g>
+      <g>
+        <path d="M470 540Q420 350 480 0H580Q530 250 590 540Z" fill="url(#gTrunk)" stroke="#1f1912" stroke-width="11"/>
+        <path d="M520 450Q470 300 535 90" fill="none" stroke="#1a1510" stroke-width="13" stroke-linecap="round"/>
+        <path d="M488 515Q452 385 492 220" fill="none" stroke="#a5865a" stroke-width="4" opacity=".35" stroke-linecap="round"/>
+        <path d="M552 470Q522 350 552 190" fill="none" stroke="#2f2519" stroke-width="4" opacity=".6" stroke-linecap="round"/>
+        <g fill="none" stroke="#3a2d1e" stroke-width="3" opacity=".55" stroke-linecap="round">
+          <path d="M500 420q16 30 8 66M540 330q14 24 8 52M506 290q10 18 6 38M548 200q10 20 6 38M508 160q11 16 8 30"/>
+        </g>
+        <g fill="#6e7a55" opacity=".5">
+          <ellipse cx="494" cy="518" rx="16" ry="6"/><ellipse cx="550" cy="532" rx="20" ry="7"/><ellipse cx="470" cy="500" rx="9" ry="4"/>
+        </g>
+      </g>
+      <g>
+        <path d="${arc(target - 8, target + 8, 133, 114)}" fill="#e6c48b" opacity=".32"/>
+        <path d="${arc(target - 8, target + 8, 133, 114)}" fill="none" stroke="#ecd39b" stroke-width="1.5" opacity=".42"/>
+        <circle cx="520" cy="280" r="146" fill="none" stroke="#e6c486" stroke-width="1.6" stroke-dasharray="3 10" opacity=".32"/>
+        <g filter="url(#gGlow)"><g transform="translate(520 280) rotate(${target})">${arms}</g></g>
+        <circle cx="520" cy="280" r="153" fill="none" stroke="#f0cd88" stroke-width="1.4" opacity=".18"/>
+      </g>
+      <ellipse cx="523" cy="292" rx="126" ry="118" fill="#0c0906" opacity=".42" filter="url(#gBlur)"/>
+      <g id="graft-ring" data-drag="graft" class="draggable${solved ? ' graft-done' : ''}" transform="translate(520 280)">
+        <circle r="116" fill="url(#gRingWood)" stroke="#211a12" stroke-width="9"/>
+        <circle r="110.5" fill="none" stroke="#b98a5e" stroke-width="1.8" opacity=".38"/>
+        <circle r="92" fill="url(#gRecess)" stroke="#211a12" stroke-width="5"/>
+        <circle r="86" fill="none" stroke="#2e2114" stroke-width="2" opacity=".45"/>
+        <g fill="none" stroke="#b98a5e" stroke-linecap="round">${ticks}</g>
+        <g fill="none" stroke="#3f2d1a" stroke-width="2.4" opacity=".5" stroke-linecap="round">
+          <path d="M-92 38q38 22 100 14M-100 50q44 26 116 18M-80 64q34 18 86 12M-70 -50q34 -20 78 -14M-58 -66q30 -16 68 -12"/>
+          <path d="M-104 16q40 12 92 8M-98 -38q36 6 72 20M-56 84q28 8 62 4" stroke="#b5905d" stroke-width="2" opacity=".22"/>
+        </g>
+        <g class="ring-turn" transform="rotate(${local.graftAngle})">
+          <circle r="80" fill="none" stroke="#c19a68" stroke-width="3.4" stroke-dasharray="100 30" opacity=".5"/>
+          <path d="${needle}" fill="url(#gNeedle)" stroke="#211a12" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="0" cy="-68" r="3.2" fill="#fff2c8" opacity=".9"/>
+        </g>
+        <circle r="50" fill="url(#gHub)" stroke="#211a12" stroke-width="7"/>
+        <circle r="40" fill="none" stroke="#b98a5e" stroke-width="2" opacity=".45"/>
+        <circle r="29" fill="url(#gAmber)" stroke="#2a1c0e" stroke-width="5"/>
+        <circle r="21" fill="none" stroke="#a16c35" stroke-width="3" opacity=".52"/>
+        <circle r="12.5" fill="none" stroke="#a16c35" stroke-width="2.6" opacity=".52"/>
+        <ellipse cx="-9" cy="-11" rx="5.0" ry="3.0" fill="#ffe8b8" opacity=".38" transform="rotate(-28 -9 -11)"/>
+        <g fill="#2f2114">
+          <circle cx="-95" cy="-30" r="2.8"/><circle cx="95" cy="30" r="2.8"/>
+          <circle cx="-30" cy="95" r="2.8"/><circle cx="30" cy="-95" r="2.8"/>
+        </g>
+      </g>
+      <rect width="1000" height="540" fill="url(#gVig)"/>
+      <rect width="1000" height="540" filter="url(#gGrain)" opacity=".28" style="mix-blend-mode:multiply"/>
+    </svg>`;
     openView('年轮接合', `<p class="puzzle-instruction">只旋转新刻的那一圈。外圈的金色刻线就是目标，转到 ${target}° 附近会自动吸附。</p>
-      <svg class="puzzle-svg" viewBox="0 0 1000 540"><rect width="1000" height="540" fill="#302f26"/>
-        <path d="M470 540Q420 350 480 0H580Q530 250 590 540Z" fill="#594a36" stroke="#241f19" stroke-width="10"/><path d="M520 450Q470 300 535 90" fill="none" stroke="#211d17" stroke-width="14"/>
-        <path d="${arc(target-8,target+8,126,112)}" fill="#e6c884" opacity=".30"/>
-        <g transform="translate(520 280) rotate(${target})"><path d="M0-132V-88M0 88V132M-132 0H-88M88 0H132" stroke="#e6c884" stroke-width="10" stroke-linecap="round"/></g>
-        <g id="graft-ring" data-drag="graft" class="draggable${solved ? ' graft-done' : ''}" transform="translate(520 280)"><circle r="115" fill="#6d5335" stroke="#9d814f" stroke-width="6"/><g class="ring-turn" transform="rotate(${local.graftAngle})"><circle r="88" fill="none" stroke="#c0a064" stroke-width="5" stroke-dasharray="130 20"/><path d="M0-88V-55" stroke="#d0b476" stroke-width="9"/></g><circle r="58" fill="none" stroke="#9d814f" stroke-width="4"/><circle r="29" fill="#302920"/></g></svg>
+      ${dialSvg}
       <div class="control-row"><button class="paper-button rotate-graft" data-delta="-90" ${solved?'disabled':''}>−90°</button><button class="paper-button rotate-graft" data-delta="-10" ${solved?'disabled':''}>−10°</button><span>${local.graftAngle}°</span><button class="paper-button rotate-graft" data-delta="10" ${solved?'disabled':''}>＋10°</button><button class="paper-button rotate-graft" data-delta="90" ${solved?'disabled':''}>＋90°</button></div><p id="puzzle-status" class="puzzle-status">${statusText}</p>`, 'GRAFT');
     bind('.rotate-graft','click',el=>{local.graftAngle=(local.graftAngle+Number(el.dataset.delta)+360)%360;openGraft({act});checkGraft(act,target);});
     if(solved && !local.graftSolved) { local.graftSolved=true; setTimeout(()=>finishGraft(act,target), 800); }

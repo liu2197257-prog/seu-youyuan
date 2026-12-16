@@ -80,17 +80,17 @@
     }
   }
 
-  /* 各幕循环背景乐：取自四段 mp4 的音轨（m4a/AAC）。
-   * 无编号=第一幕，(1)=第二幕，(2)=第三幕，(3)=第四幕；序章用第一幕，尾声用第四幕。
-   * 同一幕内切场景不重启；循环首尾与换幕都做淡入淡出。 */
+  /* 全章节循环背景乐：《月光奏鸣曲第一乐章》（m4a/AAC）。
+   * 序章与四幕、尾声都使用同一首；同一幕内切场景不重启，循环首尾与换幕做淡入淡出。
+   * 音频已在导出时 +5.1 dB 对齐此前音乐的响度（约 -26 LUFS，真峰值 -7.5 dBFS）。 */
   const MUSIC_TRACKS = {
-    prologue: 'act1', '1933': 'act1',
-    '1959': 'act2', '1988': 'act3',
-    '2002': 'act4', epilogue: 'act4'
+    prologue: 'moonlight', '1933': 'moonlight',
+    '1959': 'moonlight', '1988': 'moonlight',
+    '2002': 'moonlight', epilogue: 'moonlight'
   };
   const MUSIC_LEVEL = .35;       // 总体音量（用户选定）
-  const MUSIC_TRACK_GAIN = {     // 实测 RMS 拉齐到第三幕，避免四幕响度差 12dB
-    act1: 2.17, act2: .49, act3: 1, act4: 1.03
+  const MUSIC_TRACK_GAIN = {     // 新曲已做响度匹配，不再需要分幕增益
+    moonlight: 1
   };
   const MUSIC_LOOP_EDGE = 1.2;   // 循环首尾淡入/淡出（秒）
   const MUSIC_FADE_IN = 1.8;     // 开启声音/进入新幕的淡入（秒）
