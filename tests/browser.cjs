@@ -843,6 +843,9 @@ async function main() {
     })()`);
     record('旋转兜底时摇杆方向跟着画面走（右滑 = 游戏里向上）',
       Math.abs(rotJoy.right.x) <= 0.05 && rotJoy.right.y <= -0.3, JSON.stringify(rotJoy));
+    const fitInfo = await cdp.eval(`(() => { const r = document.getElementById('stage').getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, vw: innerWidth, vh: innerHeight, long: getComputedStyle(document.documentElement).getPropertyValue('--vl-long'), short: getComputedStyle(document.documentElement).getPropertyValue('--vl-short') }; })()`);
+    record('旋转兜底后整幅画面落在可见视口内（不裁切，多余部分补黑）',
+      fitInfo.left >= -1 && fitInfo.top >= -1 && fitInfo.right <= fitInfo.vw + 1 && fitInfo.bottom <= fitInfo.vh + 1, JSON.stringify(fitInfo));
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: false });
     await sleep(420);

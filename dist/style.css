@@ -279,5 +279,12 @@ body.force-landscape #stage {
   .focus-ring { animation: none; opacity: .45; }
 }
 
-/* 触屏竖握：连封面一起旋转，整页统一侧躺；提示不旋转，置顶常立 */
-body.force-landscape #cover { position: fixed; inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); transform-origin: center center; }
+/* 触屏竖握：连封面一起旋转，整页统一侧躺；尺寸按真实可见视口 contain（短边贴屏、长边补黑） */
+body.force-landscape #game #stage { width: var(--vl-long, min(213.333333vw, 100vh)); height: var(--vl-short, min(100vw, 46.875vh)); }
+body.force-landscape #cover { position: fixed; inset: auto; left: 50%; top: 50%; width: var(--vl-long, 100vh); height: var(--vl-short, 100vw); transform: translate(-50%, -50%) rotate(90deg); transform-origin: center center; }
+
+/* 竖握旋转兜底时，弹层里的图片/谜题画布按「舞台短边」算（等价于横屏时的 vh），
+   避免 100vh 把弹层撑出屏幕、内容被裁。 */
+body.force-landscape .puzzle-svg { max-height: calc(var(--vl-short, 100vw) - 270px); }
+body.force-landscape .document-art { max-height: calc(var(--vl-short, 100vw) * .42); }
+body.force-landscape .camera-bag-art { height: clamp(80px, calc(var(--vl-short, 100vw) * .38), 285px); }

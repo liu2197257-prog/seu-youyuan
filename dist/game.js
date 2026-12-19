@@ -533,6 +533,19 @@
     // 也不再等 screen.orientation.lock()（部分 Android / WebView 的 lock() 永远不 resolve）。
     // PC（鼠标设备）无论窗口什么形状都不旋转。
     const shouldForce = portrait && isTouchDevice();
+    if (shouldForce) {
+      // 用真实可见视口算 contain 尺寸：微信 / WebView 里 100vh 常比可见区大，长边会被裁。
+      // 短边贴屏幕短边；长边放不下时按长边等比缩小，保证画面完整落在屏幕内，余下补黑。
+      const vv = window.visualViewport;
+      const vw = vv && vv.width ? vv.width : window.innerWidth;
+      const vh = vv && vv.height ? vv.height : window.innerHeight;
+      const ratio = 1536 / 720;
+      const longSide = Math.min(vh, vw * ratio);
+      const shortSide = longSide / ratio;
+      const root = document.documentElement;
+      root.style.setProperty('--vl-long', longSide + 'px');
+      root.style.setProperty('--vl-short', shortSide + 'px');
+    }
     if (shouldForce !== forceLandscape) {
       forceLandscape = shouldForce;
       document.body.classList.toggle('force-landscape', shouldForce);
@@ -568,6 +581,10 @@
     };
     window.addEventListener('resize', onChange);
     window.addEventListener('orientationchange', () => setTimeout(onChange, 120));
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener('resize', onChange);
+      window.visualViewport.addEventListener('scroll', onChange);
+    }
     document.addEventListener('fullscreenchange', () => {
       // 退出全屏后方向锁定随之失效，需要回到可再次触发的状态。
       if (!document.fullscreenElement) { orientationLocked = false; forceRequested = false; }
