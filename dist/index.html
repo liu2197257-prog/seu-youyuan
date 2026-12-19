@@ -440,8 +440,8 @@ body.cover-open #game { visibility: hidden; }
 <script>
 (function () {
   'use strict';
-  var PRIORITY = ["assets/courtyard.webp", "assets/courtyard-close.webp", "assets/pine-trunk.webp", "assets/pine-canopy-1.webp", "assets/pine-canopy-2.webp", "assets/pine-canopy-3.webp", "assets/pine-canopy-4.webp", "assets/camera.webp", "assets/bag-closed.webp", "assets/bag-open.webp", "assets/old-photo.webp", "assets/crack_mask.png"];
-  var OTHERS = ["assets/alumni-roster.webp", "assets/building-alumni.webp", "assets/building-bldg54.webp", "assets/building-bldg55.webp", "assets/building-frontyard.webp", "assets/building-gym.webp", "assets/building-hall.webp", "assets/building-library.webp", "assets/building-memorial.webp", "assets/building-power.webp", "assets/campus-1.webp", "assets/campus-2.webp", "assets/campus-3.webp", "assets/campus-4.webp", "assets/filter.webp", "assets/frontyard-wall.webp", "assets/hall-archive.webp", "assets/interior-1959-bldg54.webp", "assets/interior-1959-power.webp", "assets/interior-act1-gym.webp", "assets/interior-act1-hall.webp", "assets/interior-act1-library.webp", "assets/keeper-lowered.webp", "assets/keeper-reach.webp", "assets/keeper-stand.webp", "assets/keeper-turn.webp", "assets/memorial-exhibit.webp", "assets/pine-court-1.webp", "assets/pine-court-2.webp", "assets/pine-court-3.webp", "assets/pine-court-4.webp", "assets/seedling.webp", "assets/shoot.webp", "assets/story-1.webp", "assets/story-2.webp", "assets/story-3.webp", "assets/story-4.webp", "assets/story-5.webp", "assets/story-6.webp", "assets/story-7.webp", "assets/support.webp", "assets/watering-can.webp"];
+  var PRIORITY = ["assets/courtyard.webp", "assets/pine-trunk.webp", "assets/pine-canopy-1.webp", "assets/pine-canopy-2.webp", "assets/pine-canopy-3.webp", "assets/pine-canopy-4.webp", "assets/camera.webp", "assets/bag-closed.webp", "assets/old-photo.webp"];
+  var OTHERS = ["assets/alumni-roster.webp", "assets/bag-open.webp", "assets/building-alumni.webp", "assets/building-bldg54.webp", "assets/building-bldg55.webp", "assets/building-frontyard.webp", "assets/building-gym.webp", "assets/building-hall.webp", "assets/building-library.webp", "assets/building-memorial.webp", "assets/building-power.webp", "assets/campus-1.webp", "assets/campus-2.webp", "assets/campus-3.webp", "assets/campus-4.webp", "assets/courtyard-close.webp", "assets/filter.webp", "assets/frontyard-wall.webp", "assets/hall-archive.webp", "assets/interior-1959-bldg54.webp", "assets/interior-1959-power.webp", "assets/interior-act1-gym.webp", "assets/interior-act1-hall.webp", "assets/interior-act1-library.webp", "assets/keeper-lowered.webp", "assets/keeper-reach.webp", "assets/keeper-stand.webp", "assets/keeper-turn.webp", "assets/memorial-exhibit.webp", "assets/pine-court-1.webp", "assets/pine-court-2.webp", "assets/pine-court-3.webp", "assets/pine-court-4.webp", "assets/seedling.webp", "assets/shoot.webp", "assets/story-1.webp", "assets/story-2.webp", "assets/story-3.webp", "assets/story-4.webp", "assets/story-5.webp", "assets/story-6.webp", "assets/story-7.webp", "assets/support.webp", "assets/watering-can.webp", "assets/crack_mask.png"];
   var cover = document.getElementById('cover');
   var startBtn = document.getElementById('cover-start');
   var fillEl = document.getElementById('cover-progress-fill');
@@ -523,6 +523,7 @@ body.cover-open #game { visibility: hidden; }
   PRIORITY.forEach(function (src) {
     var img = new Image();
     img.onload = img.onerror = function () { loaded += 1; refreshProgress(); maybePriorityDone(); };
+    if ('fetchPriority' in img) img.fetchPriority = 'high';
     img.src = src;
   });
 })();
