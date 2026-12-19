@@ -518,20 +518,27 @@
     // 以视口形状为准：部分 Android / WebView 在锁屏或全屏切换后会误报 orientation。
     return window.innerHeight > window.innerWidth;
   }
+  function isTouchDevice() {
+    // 只把「手机/平板」当成自动旋转对象；PC（含触屏笔记本，主指针为鼠标）永不旋转。
+    if (window.matchMedia) {
+      if (matchMedia('(pointer: coarse)').matches) return true;
+      if (matchMedia('(hover: none)').matches) return true;
+      if (matchMedia('(hover: hover)').matches) return false;
+    }
+    return ('ontouchstart' in window) && (navigator.maxTouchPoints || 0) > 0;
+  }
   function applyLandscape() {
     const portrait = isPortrait();
-    // 只在玩家主动点过按钮后才旋转兜底，避免一进入就出现歪着的画面。
-    // 不再只信 screen.orientation.lock() 的返回值：有些手机 lock() 成功但屏幕实际没转，
-    // 这时只要视口仍是竖的，就继续走画布旋转兜底。
-    const lockPending = forceRequested && orientationResolvedAt === 0;
-    const lockGrace = orientationLocked && Date.now() - orientationResolvedAt < 350;
-    const shouldForce = portrait && forceRequested && !lockPending && !lockGrace;
+    // 触屏竖握：一进页面就把整页旋转 90°（封面 + 游戏），不再依赖【进入横屏】按钮，
+    // 也不再等 screen.orientation.lock()（部分 Android / WebView 的 lock() 永远不 resolve）。
+    // PC（鼠标设备）无论窗口什么形状都不旋转。
+    const shouldForce = portrait && isTouchDevice();
     if (shouldForce !== forceLandscape) {
       forceLandscape = shouldForce;
       document.body.classList.toggle('force-landscape', shouldForce);
     }
     const button = $('rotate-button');
-    button.hidden = !portrait || orientationLocked || forceRequested;
+    if (button) button.hidden = true;
   }
   async function requestLandscape() {
     const targets = [$('stage'), document.documentElement].filter(el => el && el.requestFullscreen);
@@ -540,21 +547,19 @@
     }
     try {
       if (window.screen && screen.orientation && typeof screen.orientation.lock === 'function') {
-        await screen.orientation.lock('landscape');
-        orientationLocked = true;
+        // lock() 在某些 WebView 里会一直挂着；最多等 600ms，超时就交给画布旋转兜底。
+        const locked = await Promise.race([
+          screen.orientation.lock('landscape').then(() => true),
+          new Promise(resolve => setTimeout(() => resolve(false), 600))
+        ]);
+        orientationLocked = locked === true;
       }
     } catch (_) {
-      orientationLocked = false; // iOS 或旋转锁定：走画布旋转兜底
+      orientationLocked = false; // iOS 或锁定失败：走画布旋转兜底
     }
     orientationResolvedAt = Date.now();
-    return orientationLocked;
-  }
-  function exitLandscape() {
-    forceRequested = false;
-    orientationLocked = false;
-    orientationResolvedAt = 0;
-    if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(() => {}); }
     applyLandscape();
+    return orientationLocked;
   }
   function setupOrientation() {
     const onChange = () => {
@@ -571,19 +576,6 @@
     if (window.screen && screen.orientation && screen.orientation.addEventListener) {
       screen.orientation.addEventListener('change', onChange);
     }
-    const forceHint = $('force-hint');
-    if (forceHint) forceHint.addEventListener('click', exitLandscape);
-    $('rotate-button').addEventListener('click', async () => {
-      forceRequested = true;
-      orientationResolvedAt = 0;
-      $('rotate-button').hidden = true;
-      await requestLandscape();
-      // 全屏 / 方向切换是异步的；无论 lock() 是否成功，都按真实视口再校一次。
-      // 有些手机 lock() 成功但屏幕实际没转，不补这一步就会卡在歪斜、被拉长的竖屏画面。
-      if (!orientationLocked) applyLandscape();
-      setTimeout(applyLandscape, 450);
-      setTimeout(applyLandscape, 1200);
-    });
     applyLandscape();
   }
 
@@ -599,7 +591,6 @@
       $('restart-button').addEventListener('click',restartConfirm);
       $('audio-button').addEventListener('click',async () => { const enabled = await PineAudio.toggle(); $('audio-button').textContent = enabled ? '声' : '静'; $('audio-button').setAttribute('aria-pressed',String(enabled)); $('audio-button').setAttribute('aria-label',enabled?'关闭声音':'开启声音'); if(enabled) PineAudio.play('wind'); });
       state = PineState.createInitialState(); PineRenderer.render(state,runtime); updateBackButton(); processIntro();
-      setupOrientation();
       requestAnimationFrame(frame);
       global.PineGame = { dispatch, get state(){return state;}, get runtime(){return runtime;}, openAmber, restart, onAction, visualFourNotes,
         requestLandscape, get landscapeLocked(){return orientationLocked;}, get landscapeForced(){return forceLandscape;} };
@@ -609,6 +600,8 @@
     }
   }
   function bootGame() {
+    // 方向兜底要在封面出现之前就生效：触屏竖握时封面和游戏一起旋转。
+    setupOrientation();
     if (global.PineCover && typeof global.PineCover.whenGameStart === 'function') {
       global.PineCover.whenGameStart(init);
     } else {

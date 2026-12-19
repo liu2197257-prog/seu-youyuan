@@ -803,48 +803,42 @@ async function main() {
     await cdp.send('Emulation.clearDeviceMetricsOverride');
     await sleep(150);
 
-    // ---------- portrait fallback (rotation lock) ----------
+    // ---------- portrait fallback (auto rotate on touch devices) ----------
     await cdp.eval(`PineGame.restart(); __PINE_TEST_TIMING__ = true; true`);
     await sleep(400);
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-    await sleep(320);
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true, screenOrientation: { type: 'portraitPrimary', angle: 0 } });
+    await sleep(450);
     const portrait = await cdp.eval(`(() => {
       const btn = document.getElementById('rotate-button');
-      return { visible: !btn.hidden && getComputedStyle(btn).display !== 'none',
-        forced: PineGame.landscapeForced,
-        notice: btn.textContent.trim() };
+      return { touch: matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches,
+        forced: PineGame.landscapeForced, cls: document.body.classList.contains('force-landscape'),
+        btnHidden: btn ? (btn.hidden || getComputedStyle(btn).display === 'none') : true };
     })()`);
-    await cdp.eval(`document.getElementById('rotate-button').click()`);
-    await sleep(500);
     const afterRotate = await cdp.eval(`(() => {
       const stage = document.getElementById('scene-window').getBoundingClientRect();
-      const btn = document.getElementById('rotate-button');
       const hot = document.querySelector('#scene [data-action="MAP_TARGET"] .hit-area');
       let hitOk = null;
-      if (hot) {
-        const r = hot.getBoundingClientRect();
-        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        hitOk = !!(el && (el.closest('[data-action]') || el.classList.contains('hit-area')));
-      }
-      return { forced: PineGame.landscapeForced, locked: PineGame.landscapeLocked,
-        w: Math.round(stage.width), h: Math.round(stage.height), hitOk,
-        noticeHidden: getComputedStyle(btn).display === 'none' };
+      if (hot) { const r = hot.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); hitOk = !!(el && (el.closest('[data-action]') || el.classList.contains('hit-area'))); }
+      const h = document.getElementById('force-hint'); const hr = h.getBoundingClientRect();
+      return { w: Math.round(stage.width), h: Math.round(stage.height), hitOk,
+        hint: getComputedStyle(h).display, hintTop: Math.round(hr.top), hintW: Math.round(hr.width) };
     })()`);
     const ratioOk = (w, h) => Math.abs(w / h - 1.7778) < 0.02 || Math.abs(h / w - 1.7778) < 0.02;
-    record('竖屏时提供可点的横屏入口', portrait.visible === true && portrait.forced === false, JSON.stringify(portrait));
-    record('点击后进入横屏（方向锁定或画布旋转兜底）',
-      afterRotate.locked === true || afterRotate.forced === true, JSON.stringify(afterRotate));
+    record('触屏竖屏一进来就自动旋转兜底（无需点按钮）',
+      portrait.touch === true && portrait.forced === true && portrait.cls === true && portrait.btnHidden === true,
+      JSON.stringify(portrait));
     record('横屏兜底后仍为 16:9 且热区可命中',
       ratioOk(afterRotate.w, afterRotate.h) && afterRotate.hitOk !== false, JSON.stringify(afterRotate));
-    record('横屏兜底后隐藏提示', afterRotate.noticeHidden === true, JSON.stringify(afterRotate));
-  const hintInfo = await cdp.eval(`(() => { const h = document.getElementById('force-hint'); const r = h.getBoundingClientRect(); return { display: getComputedStyle(h).display, top: Math.round(r.top), width: Math.round(r.width) }; })()`);
-  record('兜底旋转后顶部有常立可点的「横过来」提示', hintInfo.display === 'block' && hintInfo.top < 80 && hintInfo.width > 0, JSON.stringify(hintInfo));
-  await cdp.eval(`document.getElementById('force-hint').click()`);
-  await sleep(320);
-  const hintExit = await cdp.eval(`({ forced: PineGame.landscapeForced, cls: document.body.classList.contains('force-landscape'), notice: getComputedStyle(document.getElementById('rotate-button')).display })`);
-  record('点提示可恢复竖屏并重新出现横屏入口', hintExit.forced === false && hintExit.cls === false && hintExit.notice === 'block', JSON.stringify(hintExit));
+    record('兜底时顶部有常立提示「把手机横过来」',
+      afterRotate.hint === 'block' && afterRotate.hintTop < 80 && afterRotate.hintW > 0, JSON.stringify(afterRotate));
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: false });
+    await sleep(420);
+    const pcPortrait = await cdp.eval(`({ forced: PineGame.landscapeForced, cls: document.body.classList.contains('force-landscape') })`);
+    record('电脑窄窗口不旋转（PC 不受影响）', pcPortrait.forced === false && pcPortrait.cls === false, JSON.stringify(pcPortrait));
     await cdp.send('Emulation.clearDeviceMetricsOverride');
-    await sleep(300);
+    await sleep(320);
     const restored = await cdp.eval(`({ forced: PineGame.landscapeForced, cls: document.body.classList.contains('force-landscape') })`);
     record('恢复横屏尺寸后自动退出兜底旋转', restored.forced === false && restored.cls === false, JSON.stringify(restored));
 

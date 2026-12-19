@@ -149,6 +149,21 @@ body { font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", "Microsoft YaHei
 
 body.cover-open #game { visibility: hidden; }
 #cover[hidden] { display: none !important; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .cover-art-wrap { width: min(44vmin, 240px); }
+  .cover-title { font-size: clamp(26px, 6.4vmin, 46px); }
+  .cover-inner { gap: 4px; padding: 6px 16px; }
+  .cover-actions { margin-top: 2px; min-height: 0; }
+  .cover-start { padding: 10px 36px 10px calc(36px + .32em); font-size: clamp(13px, 1.6vmin, 16px); }
+  .cover-sub { font-size: clamp(10px, 1.5vmin, 14px); }
+}
+body.force-landscape .cover-art-wrap { width: min(44vmin, 240px); }
+body.force-landscape .cover-title { font-size: clamp(26px, 6.4vmin, 46px); }
+body.force-landscape .cover-inner { gap: 4px; padding: 6px 16px; }
+body.force-landscape .cover-actions { margin-top: 2px; min-height: 0; }
+body.force-landscape .cover-start { padding: 10px 36px 10px calc(36px + .32em); font-size: clamp(13px, 1.6vmin, 16px); }
+body.force-landscape .cover-sub { font-size: clamp(10px, 1.5vmin, 14px); }
 </style>
 </head>
 <body>
@@ -596,8 +611,8 @@ body.cover-open #game { visibility: hidden; }
         <div id="inventory" class="inventory hud" aria-label="物品栏"></div>
       </aside>
     </section>
-    <button id="force-hint" class="force-hint" type="button">把手机横过来 · 点这里恢复竖屏</button>
   </main>
+  <div id="force-hint" class="force-hint" role="status">把手机横过来</div>
 
   <script src="content.js"></script>
   <script src="puzzles.js"></script>
