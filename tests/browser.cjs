@@ -820,9 +820,8 @@ async function main() {
       const hot = document.querySelector('#scene [data-action="MAP_TARGET"] .hit-area');
       let hitOk = null;
       if (hot) { const r = hot.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); hitOk = !!(el && (el.closest('[data-action]') || el.classList.contains('hit-area'))); }
-      const h = document.getElementById('force-hint'); const hr = h.getBoundingClientRect();
       return { w: Math.round(stage.width), h: Math.round(stage.height), hitOk,
-        hint: getComputedStyle(h).display, hintTop: Math.round(hr.top), hintW: Math.round(hr.width) };
+        hintGone: !document.getElementById('force-hint') };
     })()`);
     const ratioOk = (w, h) => Math.abs(w / h - 1.7778) < 0.02 || Math.abs(h / w - 1.7778) < 0.02;
     record('触屏竖屏一进来就自动旋转兜底（无需点按钮）',
@@ -830,8 +829,20 @@ async function main() {
       JSON.stringify(portrait));
     record('横屏兜底后仍为 16:9 且热区可命中',
       ratioOk(afterRotate.w, afterRotate.h) && afterRotate.hitOk !== false, JSON.stringify(afterRotate));
-    record('兜底时顶部有常立提示「把手机横过来」',
-      afterRotate.hint === 'block' && afterRotate.hintTop < 80 && afterRotate.hintW > 0, JSON.stringify(afterRotate));
+    record('不再显示常立提示（用户自己会横过来）', afterRotate.hintGone === true, JSON.stringify(afterRotate));
+    const rotJoy = await cdp.eval(`(async () => {
+      const joy = document.getElementById('joystick');
+      const r = joy.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      joy.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 11, clientX: cx + 30, clientY: cy, bubbles: true }));
+      await new Promise(r => setTimeout(r, 60));
+      const right = { x: Number(PineGame.runtime.move.x.toFixed(2)), y: Number(PineGame.runtime.move.y.toFixed(2)) };
+      joy.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, clientX: cx + 30, clientY: cy, bubbles: true }));
+      await new Promise(r => setTimeout(r, 60));
+      return { right };
+    })()`);
+    record('旋转兜底时摇杆方向跟着画面走（右滑 = 游戏里向上）',
+      Math.abs(rotJoy.right.x) <= 0.05 && rotJoy.right.y <= -0.3, JSON.stringify(rotJoy));
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: false });
     await sleep(420);

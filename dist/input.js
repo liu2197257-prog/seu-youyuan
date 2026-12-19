@@ -88,6 +88,8 @@
     const rect = joystick.getBoundingClientRect();
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
     let dx = event.clientX - cx, dy = event.clientY - cy;
+    // 整页旋转 90°（force-landscape）时，屏幕坐标要换算回游戏坐标，否则摇杆方向跟着歪。
+    if (document.body.classList.contains('force-landscape')) { const screenX = dx; dx = dy; dy = -screenX; }
     const radius = rect.width * .32;
     const length = Math.hypot(dx, dy);
     if (length > radius) { dx = dx / length * radius; dy = dy / length * radius; }
