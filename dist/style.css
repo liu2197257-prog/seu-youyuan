@@ -288,3 +288,25 @@ body.force-landscape #cover { position: fixed; inset: auto; left: 50%; top: 50%;
 body.force-landscape .puzzle-svg { max-height: calc(var(--vl-short, 100vw) - 270px); }
 body.force-landscape .document-art { max-height: calc(var(--vl-short, 100vw) * .42); }
 body.force-landscape .camera-bag-art { height: clamp(80px, calc(var(--vl-short, 100vw) * .38), 285px); }
+
+/* 矮屏（手机横屏）与竖握旋转兜底：压缩弹层，让「夹层里的折信」等短内容一屏看完；
+   仍需滚动时按旋转后的方向允许滑动（旋转 90° 后滚动轴变成屏幕横向 = pan-x）。 */
+@media (max-height: 430px) {
+  .modal-backdrop { padding: 10px 12px; }
+  .modal-header { min-height: 36px; padding: 4px 8px 4px 14px; }
+  .modal-header h2 { font-size: 16px; }
+  .modal-body { padding: 10px 12px; min-height: 0; }
+  .document-art { margin-bottom: 6px; }
+  .document-art-pocket { width: min(100%, 160px); }
+  .document-paper .fold { margin: 8px 0; }
+  .camera-bag-art { height: clamp(80px, 32vh, 200px); }
+}
+body.force-landscape .modal-backdrop { padding: 10px 12px; }
+body.force-landscape .modal-header { min-height: 36px; padding: 4px 8px 4px 14px; }
+body.force-landscape .modal-header h2 { font-size: 16px; }
+body.force-landscape .modal-body { padding: 10px 12px; min-height: 0; touch-action: pan-x; }
+body.force-landscape .modal-body:has(svg.puzzle-svg) { touch-action: pan-x; }
+body.force-landscape .document-art { margin-bottom: 6px; }
+body.force-landscape .document-art-pocket { width: min(100%, 160px); }
+body.force-landscape .document-paper .fold { margin: 8px 0; }
+body.force-landscape .camera-bag-art { height: clamp(80px, calc(var(--vl-short, 100vw) * .32), 200px); }

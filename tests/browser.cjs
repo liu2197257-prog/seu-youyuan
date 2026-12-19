@@ -846,6 +846,16 @@ async function main() {
     const fitInfo = await cdp.eval(`(() => { const r = document.getElementById('stage').getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, vw: innerWidth, vh: innerHeight, long: getComputedStyle(document.documentElement).getPropertyValue('--vl-long'), short: getComputedStyle(document.documentElement).getPropertyValue('--vl-short') }; })()`);
     record('旋转兜底后整幅画面落在可见视口内（不裁切，多余部分补黑）',
       fitInfo.left >= -1 && fitInfo.top >= -1 && fitInfo.right <= fitInfo.vw + 1 && fitInfo.bottom <= fitInfo.vh + 1, JSON.stringify(fitInfo));
+    const modalFit = await cdp.eval(`(() => {
+      const art = '<div class="document-paper"><svg class="document-art document-art-pocket" viewBox="36 24 83 42">' + PineArt.cameraBag({ open: true, letter: true }) + '</svg>' + PineContent.dialogues.act3.letter.front.join('<br>') + '<div class="fold"></div><small>纸还折着，内侧抽不出来。</small></div>';
+      PineRenderer.openModal('夹层里的折信', art);
+      const b = document.querySelector('.modal-body');
+      const info = { overflow: b.scrollHeight - b.clientHeight, touch: getComputedStyle(b).touchAction };
+      PineRenderer.closeModal(true);
+      return info;
+    })()`);
+    record('竖握旋转时「夹层里的折信」弹层一屏看完，需滚动时方向也对',
+      modalFit.overflow <= 0 && modalFit.touch === 'pan-x', JSON.stringify(modalFit));
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: false });
     await sleep(420);
