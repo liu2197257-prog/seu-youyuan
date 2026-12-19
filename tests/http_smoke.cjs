@@ -29,7 +29,7 @@ const URL_TO_TEST = process.argv[2] || 'http://127.0.0.1:8090/index.html';
     const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
     const ev = async expr => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true })).result.value;
     await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
-    await send('Page.navigate', { url: URL_TO_TEST });
+    await send('Page.navigate', { url: URL_TO_TEST.includes('#') ? URL_TO_TEST : URL_TO_TEST + '#skipcover' });
     // 公网 CDN 可能较慢：轮询等待游戏内核就绪。
     let info = null;
     for (let i = 0; i < 40; i++) {

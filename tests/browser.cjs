@@ -89,7 +89,7 @@ async function main() {
     await cdp.send('Runtime.enable');
     await cdp.send('Page.enable');
     await cdp.send('Log.enable');
-    const url = 'file:///' + INDEX.replace(/\\/g, '/');
+    const url = 'file:///' + INDEX.replace(/\\/g, '/') + '#skipcover';
     await cdp.send('Page.navigate', { url });
     await sleep(1200);
 
@@ -817,7 +817,7 @@ async function main() {
     await cdp.eval(`document.getElementById('rotate-button').click()`);
     await sleep(500);
     const afterRotate = await cdp.eval(`(() => {
-      const stage = document.getElementById('stage').getBoundingClientRect();
+      const stage = document.getElementById('scene-window').getBoundingClientRect();
       const btn = document.getElementById('rotate-button');
       const hot = document.querySelector('#scene [data-action="MAP_TARGET"] .hit-area');
       let hitOk = null;

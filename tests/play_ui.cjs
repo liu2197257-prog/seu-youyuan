@@ -42,7 +42,7 @@ function check(name, ok, detail) {
       return res.result.value;
     };
     await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
-    await send('Page.navigate', { url: 'file:///' + INDEX.replace(/\\/g, '/') });
+    await send('Page.navigate', { url: 'file:///' + INDEX.replace(/\\/g, '/') + '#skipcover' });
     await sleep(1500);
     await ev('window.__PINE_TEST_TIMING__ = true; true');
 

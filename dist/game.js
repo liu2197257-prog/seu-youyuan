@@ -4,7 +4,7 @@
   let state, runtime = { player: { x: 430, y: 640 }, move: { x: 0, y: 0 }, nearby: null, selectedItem: null, prologueMode: 'camera', letterCamera: false };
   let lastFrame = 0, lastNearCheck = 0, lastStep = 0, noteAttempt = [], hintLevels = {};
   let started = false;
-  let orientationLocked = false, forceLandscape = false, forceRequested = false;
+  let orientationLocked = false, forceLandscape = false, forceRequested = false, orientationResolvedAt = 0;
   const visitedScenes = new Set(); // 仅用于档案回顾，不进入剧情状态
 
   const $ = id => document.getElementById(id);
@@ -521,7 +521,11 @@
   function applyLandscape() {
     const portrait = isPortrait();
     // 只在玩家主动点过按钮后才旋转兜底，避免一进入就出现歪着的画面。
-    const shouldForce = portrait && !orientationLocked && forceRequested;
+    // 不再只信 screen.orientation.lock() 的返回值：有些手机 lock() 成功但屏幕实际没转，
+    // 这时只要视口仍是竖的，就继续走画布旋转兜底。
+    const lockPending = forceRequested && orientationResolvedAt === 0;
+    const lockGrace = orientationLocked && Date.now() - orientationResolvedAt < 350;
+    const shouldForce = portrait && forceRequested && !lockPending && !lockGrace;
     if (shouldForce !== forceLandscape) {
       forceLandscape = shouldForce;
       document.body.classList.toggle('force-landscape', shouldForce);
@@ -542,12 +546,13 @@
     } catch (_) {
       orientationLocked = false; // iOS 或旋转锁定：走画布旋转兜底
     }
-    applyLandscape();
+    orientationResolvedAt = Date.now();
     return orientationLocked;
   }
   function exitLandscape() {
     forceRequested = false;
     orientationLocked = false;
+    orientationResolvedAt = 0;
     if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(() => {}); }
     applyLandscape();
   }
@@ -570,13 +575,14 @@
     if (forceHint) forceHint.addEventListener('click', exitLandscape);
     $('rotate-button').addEventListener('click', async () => {
       forceRequested = true;
+      orientationResolvedAt = 0;
+      $('rotate-button').hidden = true;
       await requestLandscape();
-      if (!orientationLocked) {
-        forceRequested = true;
-        applyLandscape();
-        // 全屏 / 方向切换是异步的，稍后再校一次，避免误判成横屏而漏掉旋转
-        setTimeout(applyLandscape, 320);
-      }
+      // 全屏 / 方向切换是异步的；无论 lock() 是否成功，都按真实视口再校一次。
+      // 有些手机 lock() 成功但屏幕实际没转，不补这一步就会卡在歪斜、被拉长的竖屏画面。
+      if (!orientationLocked) applyLandscape();
+      setTimeout(applyLandscape, 450);
+      setTimeout(applyLandscape, 1200);
     });
     applyLandscape();
   }
@@ -602,5 +608,12 @@
       $('fatal-error').textContent = '游戏启动时出现问题。\n' + (error && error.message ? error.message : String(error));
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init); else init();
+  function bootGame() {
+    if (global.PineCover && typeof global.PineCover.whenGameStart === 'function') {
+      global.PineCover.whenGameStart(init);
+    } else {
+      init();
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',bootGame); else bootGame();
 })(window);
