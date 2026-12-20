@@ -147,7 +147,7 @@
       backdrop: 'memorial-exhibit',
       interactable: U.hotspot('manuscript', '查看吴健雄手稿', 28, 125, 353, 424, 'SHOW_DOCUMENT', { id: 'manuscript' }) +
         U.hotspot('biography', '查看吴健雄生平展陈', 385, 125, 559, 424, 'SHOW_DOCUMENT', { id: 'biography' }) +
-        U.hotspot('apparatus', '查看吴健雄实验器具', 948, 125, 304, 424, 'SHOW_DOCUMENT', { id: 'apparatus' }) + backToMap(),
+        backToMap(),
       overlay: `<g pointer-events="none">
         ${U.caption('手稿', 204, 585, { size: 21, fill: '#e4d7b8' })}
         ${U.caption('吴健雄生平', 665, 585, { size: 21, fill: '#e4d7b8' })}

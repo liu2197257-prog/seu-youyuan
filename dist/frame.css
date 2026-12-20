@@ -75,7 +75,7 @@ html, body { background: #000; }
 #back-button::after { border-top-width: 9px; border-bottom-width: 9px; border-right: 12px solid #17140f; left: 13px; top: 15px; }
 #scene-window:not(:has(#map-player)) #joystick { display: none; }
 .objective { top: 65px; left: 24px; max-width: 43%; font-size: clamp(11px, 2cqh, 15px); background: #e5dcc5d9; }
-.amber-button { right: 24px; bottom: 110px; min-width: 70px; }
+.amber-button { top: 6px; right: 12px; bottom: auto; min-width: 70px; }
 .dialogue { bottom: 22px; width: 80%; border-radius: 6px; }
 .nearby { bottom: 28px; }
 .center-flash { max-width: 72%; }
@@ -88,7 +88,7 @@ body.force-landscape #stage {
   .frame-tool { width: 36px; height: 36px; padding: 5px; }
   .dialogue { bottom: 12px; min-height: 76px; padding: 10px 90px 10px 16px; }
   .dialogue-text { font-size: 15px; }
-  .amber-button { bottom: 90px; right: 16px; }
+  .amber-button { top: 4px; right: 8px; bottom: auto; }
   #inventory { padding: 0; }
   #inventory .item-button, .inventory-empty { border-width: 2px; }
   .frame-item-art { height: 48%; }

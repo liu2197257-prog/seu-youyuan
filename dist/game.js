@@ -300,7 +300,23 @@
       luggageTag: ['行李标签','<strong>刘长睿</strong>'],
       timeFragmentDeparture: ['时间片段','年轻学生提着行李经过，脚步很快，没有停下。'],
       timeFragmentReturn: ['时间片段 · 多年后','<strong>多年后</strong><br>脚步慢了下来。门前站着归来的学生，门内已经空了。'],
-      teachingModel: ['机械教学模型','更大的指示叶片已经装进原有结构。']
+      teachingModel: ['机械教学模型','更大的指示叶片已经装进原有结构。'],
+      biography: ['吴健雄生平',
+        '吴健雄（1912 年 5 月 31 日—1997 年 2 月 16 日），江苏太仓浏河人，物理学家。<br><br>' +
+        '1934 年毕业于国立中央大学物理系；1940 年获美国加州大学伯克利分校博士学位。1944 年起在哥伦比亚大学任教，长期从事核物理与弱相互作用研究。<br><br>' +
+        '1956 年，她与李政道、杨振宁讨论后，设计并完成了极化钴-60 的 β 衰变实验（“吴实验”）。1957 年初的实验结果证实：弱相互作用中宇称不守恒。<br><br>' +
+        '1975 年当选美国物理学会首位女性会长，同年获美国国家科学奖章；1978 年获沃尔夫物理学奖，被誉为“东方居里夫人”“物理学第一夫人”。<br><br>' +
+        '1997 年 2 月 16 日在纽约逝世。2002 年 5 月 31 日，吴健雄纪念馆在东南大学开馆。'],
+      manuscript: ['手稿',
+        '<div class="manuscript-old">' +
+        '<p class="manuscript-date">Columbia University · January 1957</p>' +
+        '<p>We cooled a crystal of cobalt-60 in a strong magnetic field, so that the nuclear spins were aligned.</p>' +
+        '<p>If parity were conserved, the beta electrons would come out equally in the direction of the nuclear spin and opposite to it. What we saw was otherwise: the electrons preferred one direction.</p>' +
+        '<p>The asymmetry is small in the counting rate, but it is not an accident of the apparatus. It has held in every test we have made.</p>' +
+        '<p>Nature, it seems, does distinguish left from right in the weak interaction.</p>' +
+        '<p class="manuscript-sign">— C. S. Wu</p>' +
+        '<p class="manuscript-note">展陈复原稿 · Exhibition copy</p>' +
+        '</div>']
     };
     let doc = docs[id];
     if (!doc && PineContent.archives[id]) {
@@ -442,10 +458,11 @@
   function openPuzzle(action,data) {
     data = data || {};
     if (action === 'OPEN_LIBRARY_LOCK') {
-      if (state.act && state.act.steps.drawerOpen) { PineRenderer.toast('抽屉已经打开了，里面那片图纸也拿走了。'); return; }
+      if (state.act && state.act.steps.drawerOpen) { PineRenderer.toast('抽屉里已经空空如也了。'); return; }
       if (state.act && !state.act.steps.fragment1) { PineRenderer.toast('书页里还夹着一片图纸，先把它收起来。'); return; }
     }
     if (action === 'OPEN_BLUEPRINT') {
+      if (state.act && state.act.steps.joined) { PineRenderer.toast('图纸已经拼合好了。'); return; }
       if (!state.act || !state.act.steps.fragment1) {
         const taken = dispatch({ type: 'TAKE', item: 'drawingFragment1' });
         if (taken.changed) { PineAudio.play('paper'); PineRenderer.toast('书页间夹着一片残缺图纸，先收起来。', 2600); }

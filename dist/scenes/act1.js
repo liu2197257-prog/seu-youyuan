@@ -116,16 +116,17 @@
     return U.room('act1-library', state, {
       paperCut: true,
       backdrop: 'interior-act1-library',
-      midground: bookSlip + firstFragment + secondFragment + (drawerOpen ? `<g stroke="${ink}" stroke-width="7"><path d="M500 505H680V572H500Z" fill="#6d5d48"/><path d="M700 505H815V572H700Z" fill="#756149"/></g>` : '') + gear,
+      midground: bookSlip + firstFragment + (drawerOpen ? `<g stroke="${ink}" stroke-width="7"><path d="M500 505H680V572H500Z" fill="#6d5d48"/><path d="M700 505H815V572H700Z" fill="#756149"/></g>` : '') + secondFragment + gear,
       interactable:
         U.hotspot('bookAcoustics', '查看《声学札记》的圆形书脊图案', 100, 175, 90, 140, 'SHOW_DOCUMENT', { id: 'bookAcoustics' }) +
         U.hotspot('bookWindows', '查看《窗格集》的三角形书脊图案', 200, 175, 90, 140, 'SHOW_DOCUMENT', { id: 'bookWindows' }) +
         U.hotspot('bookMechanics', '查看《机械图册》的方形书脊图案', 300, 175, 90, 140, 'SHOW_DOCUMENT', { id: 'bookMechanics' }) +
         U.hotspot('loanCard', '查看借阅卡', 100, 375, 295, 112, 'SHOW_DOCUMENT', { id: 'loanCard' }) +
         U.hotspot('libraryBook', '查看反复翻回同一页的书', 495, 355, 180, 120, 'OPEN_BLUEPRINT') +
-        (bookOpen && !hasFirst ? U.hotspot('blueprintFragment1', '取得第一片图纸', 690, 360, 130, 115, 'TAKE', { item: 'blueprintFragment1' }) : '') +
+        (bookOpen && !hasFirst && !joined ? U.hotspot('blueprintFragment1', '取得第一片图纸', 690, 360, 130, 115, 'TAKE', { item: 'blueprintFragment1' }) : '') +
         (drawerOpen ? '' : U.hotspot('libraryLock', '检查抽屉的三个图案转盘', 500, 500, 180, 90, 'OPEN_LIBRARY_LOCK')) +
-        (drawerOpen && !hasSecond ? U.hotspot('blueprintFragment2', '取得第二片图纸', 700, 500, 140, 90, 'TAKE', { item: 'blueprintFragment2' }) : '') +
+        (drawerOpen && !hasSecond && !joined ? U.hotspot('blueprintFragment2', '取得第二片图纸', 700, 500, 140, 90, 'TAKE', { item: 'blueprintFragment2' }) : '') +
+        (drawerOpen && (hasSecond || joined) ? U.hotspot('libraryDrawer', '查看已经打开的抽屉', 500, 505, 315, 67, 'OPEN_LIBRARY_LOCK') : '') +
         U.hotspot('draftingRack', '使用描图架', 920, 155, 250, 290, 'OPEN_DRAFT') +
         (solved && !gearGone ? U.hotspot('windowGear', '取得窗格纹齿轮', 950, 480, 160, 115, 'TAKE', { item: 'windowGear' }) : '') +
         backToMap(),

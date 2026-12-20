@@ -41,7 +41,7 @@ button:disabled { opacity: .42; cursor: default; }
 .joystick-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(54,45,35,.55); background: rgba(222,211,185,.34); box-shadow: inset 0 0 0 12px rgba(60,50,40,.05); }
 .joystick-knob { position: absolute; left: 38px; top: 38px; width: 50px; height: 50px; border-radius: 50%; background: rgba(54,46,37,.78); border: 2px solid #a39475; transform: translate(0,0); }
 .interact-button { right: max(28px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); width: 72px; height: 72px; border-radius: 50%; border: 2px solid #9b8968; background: var(--hud); color: var(--hud-text); font-size: 17px; }
-.amber-button { right: max(20px, env(safe-area-inset-right)); bottom: 122px; min-width: 82px; min-height: 58px; padding: 5px 9px; display: flex; align-items: center; gap: 6px; border: 1px solid #887451; border-radius: 28px; background: var(--hud); color: var(--hud-text); font-size: 12px; }
+.amber-button { top: 6px; right: max(14px, env(safe-area-inset-right)); bottom: auto; min-width: 82px; min-height: 58px; padding: 5px 9px; display: flex; align-items: center; gap: 6px; border: 1px solid #887451; border-radius: 28px; background: var(--hud); color: var(--hud-text); font-size: 12px; }
 .amber-mini { width: 34px; height: 34px; position: relative; display: inline-block; border-radius: 47% 53% 48% 52%; background: #715637; border: 2px solid #9b7e4f; }
 .amber-mini:after { content: ""; position: absolute; right: 0; top: 1px; border-style: solid; border-width: 0 0 8px 8px; border-color: transparent transparent #29271f transparent; }
 .amber-mini i { position: absolute; inset: 5px; border: 1px solid #b29862; border-radius: 50%; }
@@ -191,7 +191,7 @@ body.force-landscape #stage {
   .joystick { width: 108px; height: 108px; bottom: 12px; }
   .joystick-knob { left: 32px; top: 32px; width: 44px; height: 44px; }
   .interact-button { width: 62px; height: 62px; bottom: 20px; }
-  .amber-button { bottom: 92px; min-height: 50px; }
+  .amber-button { top: 4px; min-height: 50px; }
   .inventory { min-height: 54px; padding: 4px 8px; bottom: 6px; }
   .item-button { min-height: 44px; }
   .dialogue { bottom: 68px; min-height: 84px; padding-top: 12px; padding-bottom: 12px; }
@@ -310,3 +310,48 @@ body.force-landscape .document-art { margin-bottom: 6px; }
 body.force-landscape .document-art-pocket { width: min(100%, 160px); }
 body.force-landscape .document-paper .fold { margin: 8px 0; }
 body.force-landscape .camera-bag-art { height: clamp(80px, calc(var(--vl-short, 100vw) * .32), 200px); }
+
+/* 装饰层（overlay / character / background）不接收点击，避免抢走热区；midground 保留可拖动对象。 */
+.scene-layer-overlay, .scene-layer-character, .scene-layer-background { pointer-events: none; }
+.scene-layer-overlay [data-action], .scene-layer-overlay [data-drag] { pointer-events: auto; }
+
+/* 吴健雄纪念馆 · 英文手稿（泛黄旧纸 + 斜体，不引入外部字体/图片） */
+.manuscript-old {
+  white-space: normal;
+  font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+  font-style: italic; font-size: 16px; line-height: 1.85; color: #3f3527;
+  padding: 16px 20px 12px; border: 1px solid #b09a76;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(120,92,52,.16), transparent 46%),
+    radial-gradient(ellipse at 88% 86%, rgba(112,84,44,.16), transparent 44%),
+    repeating-linear-gradient(0deg, rgba(105,86,58,.07) 0 1px, transparent 1px 30px),
+    linear-gradient(160deg, #e6d8b8 0%, #dccba6 55%, #d2bf97 100%);
+  box-shadow: inset 0 0 30px rgba(99,72,37,.22), 3px 4px 0 rgba(71,55,37,.16);
+  transform: rotate(-.35deg);
+}
+.manuscript-old p { margin: 0 0 .65em; }
+.manuscript-old .manuscript-date { font-style: normal; letter-spacing: .08em; font-size: 13px; color: #6b5a41; }
+.manuscript-old .manuscript-sign { text-align: right; margin-top: .6em; font-size: 18px; }
+.manuscript-old .manuscript-note { text-align: right; font-size: 11px; color: #8a7656; letter-spacing: .06em; font-style: normal; margin-top: 4px; }
+
+/* 角度类谜题：手机矮屏 / 竖握旋转兜底时，操作栏移到图右侧，给图留更多高度 */
+@media (max-height: 430px) {
+  body .puzzle-layout { display: flex; align-items: stretch; gap: 10px; padding: 0 6px; }
+  body .puzzle-layout .puzzle-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  body .puzzle-layout .puzzle-side { flex: 0 0 132px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  body .puzzle-layout .puzzle-side .control-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; margin: 0; padding: 0; }
+  body .puzzle-layout .puzzle-side .control-row > span { text-align: center; }
+  body .puzzle-layout .puzzle-side .paper-button { width: 100%; min-height: 44px; padding: 6px 8px; font-size: 14px; }
+  body .puzzle-layout .puzzle-side .puzzle-status { margin: 0; padding: 0 2px; font-size: 13px; line-height: 1.45; text-align: center; }
+  body .puzzle-layout .puzzle-svg { max-height: calc(100vh - 150px); }
+  body .puzzle-layout .puzzle-instruction { margin-bottom: 6px; font-size: 14px; line-height: 1.5; }
+}
+body.force-landscape .puzzle-layout { display: flex; align-items: stretch; gap: 10px; padding: 0 4px; }
+body.force-landscape .puzzle-layout .puzzle-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+body.force-landscape .puzzle-layout .puzzle-side { flex: 0 0 126px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+body.force-landscape .puzzle-layout .puzzle-side .control-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; margin: 0; padding: 0; }
+body.force-landscape .puzzle-layout .puzzle-side .control-row > span { text-align: center; }
+body.force-landscape .puzzle-layout .puzzle-side .paper-button { width: 100%; min-height: 44px; padding: 6px 6px; font-size: 13px; }
+body.force-landscape .puzzle-layout .puzzle-side .puzzle-status { margin: 0; padding: 0 2px; font-size: 12px; line-height: 1.4; text-align: center; }
+body.force-landscape .puzzle-layout .puzzle-svg { max-height: calc(var(--vl-short, 100vw) - 150px); }
+body.force-landscape .puzzle-layout .puzzle-instruction { margin-bottom: 6px; font-size: 13px; line-height: 1.45; }

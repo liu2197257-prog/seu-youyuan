@@ -469,7 +469,7 @@ async function main() {
       await new Promise(r => setTimeout(r, 260));
       return { hasHotspot, modal: !document.getElementById('modal-backdrop').hidden, toast: (document.getElementById('toast') || {}).textContent || '' }; })()`);
     record('抽屉已开：热区消失、再点只说明已开过（不再误报顺序错）',
-      lockAfterSolved.hasHotspot === false && lockAfterSolved.modal === false && /已经打开/.test(lockAfterSolved.toast), JSON.stringify(lockAfterSolved));
+      lockAfterSolved.hasHotspot === false && lockAfterSolved.modal === false && /空空如也/.test(lockAfterSolved.toast), JSON.stringify(lockAfterSolved));
     record('转盘第四档是图形星 ☆（不再是汉字「星」）', lockUI.starSymbol === '☆', JSON.stringify({ starSymbol: lockUI.starSymbol }));
 
     r = await act({ type: 'TAKE', item: 'drawingFragment2' });
@@ -500,6 +500,19 @@ async function main() {
     const leftover = await cdp.eval(`(() => { const svg = document.querySelector('#scene svg').innerHTML;
       return { fragmentCard: /d7c8a6/.test(svg), dashedPage: /c7b893/.test(svg) }; })()`);
     record('拼合后桌面不再残留碎图纸与虚线页', leftover.fragmentCard === false && leftover.dashedPage === false, JSON.stringify(leftover));
+const joinAfter = await cdp.eval(`(async () => {
+  const hs = [...document.querySelectorAll('#scene .hotspot')].map(e => e.getAttribute('data-action') + ':' + (e.getAttribute('data-item') || e.getAttribute('data-target') || ''));
+  PineGame.onAction({ action: 'OPEN_BLUEPRINT' });
+  await new Promise(r => setTimeout(r, 140));
+  const bookToast = document.getElementById('toast').textContent;
+  PineGame.onAction({ action: 'OPEN_LIBRARY_LOCK' });
+  await new Promise(r => setTimeout(r, 140));
+  const drawerToast = document.getElementById('toast').textContent;
+  return { hs, bookToast, drawerToast };
+})()`);
+record('拼合后不再出现取图纸热区，点书/点抽屉提示完成',
+  !joinAfter.hs.some(x => x.includes('blueprintFragment')) && /拼合好了/.test(joinAfter.bookToast) && /空空如也/.test(joinAfter.drawerToast),
+  JSON.stringify(joinAfter));
 
     r = await act({ type: 'PUZZLE', id: 'A2', value: { x: 160, y: 96, angle: 90 } });
     record('重复拼合被安全拒绝', r.rejected === true);
@@ -856,6 +869,19 @@ async function main() {
     })()`);
     record('竖握旋转时「夹层里的折信」弹层一屏看完，需滚动时方向也对',
       modalFit.overflow <= 0 && modalFit.touch === 'pan-x', JSON.stringify(modalFit));
+    const projRot = await cdp.eval(`(async () => {
+      PinePuzzleUI.open('OPEN_PROJECTION', { state: PineSceneUtil.adapt(PineState.createInitialState(), {}), runtime: { selectedItem: null, player: { x: 640, y: 620 } }, dispatch: () => ({ ok: true }), showDocument: () => {}, visualFourNotes: () => {} });
+      await new Promise(r => setTimeout(r, 220));
+      const st = document.getElementById('puzzle-status').textContent;
+      const main = document.querySelector('.puzzle-main'), side = document.querySelector('.puzzle-side');
+      const sideRight = !!(main && side) && side.offsetLeft >= main.offsetLeft + main.offsetWidth - 2;
+      const touch = getComputedStyle(document.querySelector('.modal-body')).touchAction;
+      const layout = getComputedStyle(document.querySelector('.puzzle-layout')).display;
+      PineRenderer.closeModal(true);
+      return { st, sideRight, touch, layout };
+    })()`);
+    record('旋转兜底时投射对位初始不会误报「位置对了」，操作栏在右侧',
+      /位置还差/.test(projRot.st) && projRot.sideRight === true && projRot.layout === 'flex', JSON.stringify(projRot));
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: false });
     await sleep(420);
@@ -927,6 +953,8 @@ async function main() {
     record('场景切换会强制关闭弹层并解除忙碌锁', ret.opened === true && ret.closedAfter === true && ret.busy === false, JSON.stringify(ret));
 
     // ---------- offline & visual invariants ----------
+    const overlayPE = await cdp.eval(`(() => { const el = document.querySelector('.scene-layer-overlay'); return el ? getComputedStyle(el).pointerEvents : 'none'; })()`);
+    record('场景装饰层不拦截热区点击（pointer-events:none）', overlayPE === 'none', overlayPE);
     const offline = await cdp.eval(`(() => {
       const external = performance.getEntriesByType('resource')
         .filter(e => /^https?:/i.test(e.name)).map(e => e.name);

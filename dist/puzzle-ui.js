@@ -17,7 +17,16 @@
   function openView(title, html, key) { active = key; PineRenderer.openModal(title, html); }
   function tolerance() {
     const svg = document.querySelector('#modal-body svg');
-    return svg ? Math.max(56, 24 * 1280 / svg.getBoundingClientRect().width) : 64;
+    if (!svg) return 64;
+    // 用 getScreenCTM 求「SVG 用户单位 → 屏幕像素」的真实缩放；
+    // 旋转兜底时 getBoundingClientRect().width 是旋转后的短边，会把阈值放大很多倍。
+    let scale = 0;
+    if (typeof svg.getScreenCTM === 'function') {
+      const m = svg.getScreenCTM();
+      if (m) scale = Math.hypot(m.a, m.b);
+    }
+    if (!scale) { const r = svg.getBoundingClientRect(); scale = Math.max(r.width, r.height) / 1280; }
+    return scale > 0 ? Math.max(56, 24 / scale) : 64;
   }
   function angleDiff(a,b) { return Math.abs(((a-b+540)%360)-180); }
   function gears() {
@@ -63,15 +72,14 @@
     const targets=[[375.5,45.7],[517.3,220],[613.4,373.6]];
     const marks=targets.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="18"/>`).join('');
     const guide=targets.map(([x,y])=>`${x},${y}`).join(' ');
-    openView('描图架 · 三档倾斜', `<p class="puzzle-instruction">切换倾斜角度，让图样上的三个圈与「窗格投影落点」重合。</p>
+    openView('描图架 · 三档倾斜', `<div class="puzzle-layout"><div class="puzzle-main"><p class="puzzle-instruction">切换倾斜角度，让图样上的三个圈与「窗格投影落点」重合。</p>
       <svg class="puzzle-svg" viewBox="0 0 1000 430"><rect width="1000" height="430" fill="#c7bda5"/>
         <g transform="translate(500 210) rotate(${local.draftAngle})"><rect x="-300" y="-140" width="600" height="280" fill="#ded2b2" stroke="#554633" stroke-width="7"/>
         <path d="M-240 80H190V-80H-240ZM-20-80V80M-240 0H190" fill="none" stroke="#756444" stroke-width="5"/>
         <g fill="none" stroke="#8a6f42" stroke-width="5"><circle cx="-190" cy="-80" r="14"/><circle cx="20" cy="0" r="14"/><circle cx="180" cy="85" r="14"/></g></g>
         <polygon points="${guide}" fill="none" stroke="#7d6a4b" stroke-width="2" stroke-dasharray="7 7" opacity=".5"/>
         <g fill="none" stroke="#3f3628" stroke-width="4">${marks}</g>
-        <text x="500" y="406" text-anchor="middle" font-size="17" fill="#5b4c38" font-family="SimSun,serif">深色圈＝固定的窗格投影落点</text></svg>
-      <div class="control-row">${angles.map(a=>`<button class="paper-button draft-angle ${a===local.draftAngle?'selected':''}" data-angle="${a}">${a<0?'左倾':a>0?'右倾':'水平'}</button>`).join('')}</div><p id="puzzle-status" class="puzzle-status">${local.draftAngle===30?'三处落点已经重合。':'切换倾斜角度，让三个圈同时落到固定落点上。'}</p>`, 'A3');
+        <text x="500" y="406" text-anchor="middle" font-size="17" fill="#5b4c38" font-family="SimSun,serif">深色圈＝固定的窗格投影落点</text></svg></div><div class="puzzle-side"><div class="control-row">${angles.map(a=>`<button class="paper-button draft-angle ${a===local.draftAngle?'selected':''}" data-angle="${a}">${a<0?'左倾':a>0?'右倾':'水平'}</button>`).join('')}</div><p id="puzzle-status" class="puzzle-status">${local.draftAngle===30?'三处落点已经重合。':'切换倾斜角度，让三个圈同时落到固定落点上。'}</p></div></div>`, 'A3');
     bind('.draft-angle','click',el=>{
       local.draftAngle=Number(el.dataset.angle); openDraft();
       if(local.draftAngle===30){const result=send({type:'PUZZLE',id:'A3',value:30});if(accepted(result)){PineRenderer.closeModal(true);toast('三处标记重合，桌面恢复了阳光。');}}
@@ -225,7 +233,7 @@
         <path d="M-130-86H130V86H-130ZM-44-86V86M44-86V86M-130 0H130" fill="none" stroke="#b6995e" stroke-width="7"/>
         <g transform="translate(-150 84)"><path d="M-26 3Q-30-22-8-32Q16-36 30-14Q36 8 16 26Q-8 32-26 3Z" fill="#765b3b" stroke="#3e3328" stroke-width="4"/><ellipse cx="1" cy="-2" rx="15" ry="17" fill="none" stroke="#a88b56" stroke-width="2"/><path d="M-3 12Q-9-2 1-16Q10-2 6 12Z" fill="#342e26"/></g>
       </g>`;
-    openView('投射对位', `<p class="puzzle-instruction">墙左侧是重建后的新窗格，右侧是它投下的旧窗影。把年轮珀投出的图样拖到旧窗影上，再用按钮转到 45°，位置和角度同时对上就会吸附。</p>
+    openView('投射对位', `<div class="puzzle-layout"><div class="puzzle-main"><p class="puzzle-instruction">墙左侧是重建后的新窗格，右侧是它投下的旧窗影。把年轮珀投出的图样拖到旧窗影上，再用按钮转到 45°，位置和角度同时对上就会吸附。</p>
       <svg class="puzzle-svg" viewBox="0 0 1280 620"><rect width="1280" height="620" fill="#c8bfa8"/>
         <path d="M0 520H1280" stroke="#a69b83" stroke-width="4"/>
         <g id="wall-new-window" transform="translate(255 250)">
@@ -237,9 +245,8 @@
         ${target}
         <text x="760" y="118" text-anchor="middle" font-size="17" fill="#6b5f4b" font-family="SimSun,serif">墙上的旧窗影（目标：45°）</text>
         ${piece}
-      </svg>
-      <div class="control-row"><button class="paper-button rotate-projection" data-delta="-10" ${solved?'disabled':''}>逆时针 10°</button><span id="projection-angle">${p.angle}°</span><button class="paper-button rotate-projection" data-delta="10" ${solved?'disabled':''}>顺时针 10°</button></div>
-      <p id="puzzle-status" class="puzzle-status">${solved ? '对上了。' : projectionStatusText()}</p>`, 'C1');
+      </svg></div><div class="puzzle-side"><div class="control-row"><button class="paper-button rotate-projection" data-delta="-10" ${solved?'disabled':''}>逆时针 10°</button><span id="projection-angle">${p.angle}°</span><button class="paper-button rotate-projection" data-delta="10" ${solved?'disabled':''}>顺时针 10°</button></div>
+      <p id="puzzle-status" class="puzzle-status">${solved ? '对上了。' : projectionStatusText()}</p></div></div>`, 'C1');
     bind('.rotate-projection','click',el=>{
       if (local.projectionSolved) return;
       local.projection.angle = (local.projection.angle + Number(el.dataset.delta) + 360) % 360;
@@ -404,9 +411,8 @@
       <rect width="1000" height="540" fill="url(#gVig)"/>
       <rect width="1000" height="540" filter="url(#gGrain)" opacity=".28" style="mix-blend-mode:multiply"/>
     </svg>`;
-    openView('年轮接合', `<p class="puzzle-instruction">只旋转新刻的那一圈。外圈的金色刻线就是目标，转到 ${target}° 附近会自动吸附。</p>
-      ${dialSvg}
-      <div class="control-row"><button class="paper-button rotate-graft" data-delta="-90" ${solved?'disabled':''}>−90°</button><button class="paper-button rotate-graft" data-delta="-10" ${solved?'disabled':''}>−10°</button><span>${local.graftAngle}°</span><button class="paper-button rotate-graft" data-delta="10" ${solved?'disabled':''}>＋10°</button><button class="paper-button rotate-graft" data-delta="90" ${solved?'disabled':''}>＋90°</button></div><p id="puzzle-status" class="puzzle-status">${statusText}</p>`, 'GRAFT');
+    openView('年轮接合', `<div class="puzzle-layout"><div class="puzzle-main"><p class="puzzle-instruction">只旋转新刻的那一圈。外圈的金色刻线就是目标，转到 ${target}° 附近会自动吸附。</p>
+      ${dialSvg}</div><div class="puzzle-side"><div class="control-row"><button class="paper-button rotate-graft" data-delta="-90" ${solved?'disabled':''}>−90°</button><button class="paper-button rotate-graft" data-delta="-10" ${solved?'disabled':''}>−10°</button><span>${local.graftAngle}°</span><button class="paper-button rotate-graft" data-delta="10" ${solved?'disabled':''}>＋10°</button><button class="paper-button rotate-graft" data-delta="90" ${solved?'disabled':''}>＋90°</button></div><p id="puzzle-status" class="puzzle-status">${statusText}</p></div></div>`, 'GRAFT');
     bind('.rotate-graft','click',el=>{local.graftAngle=(local.graftAngle+Number(el.dataset.delta)+360)%360;openGraft({act});checkGraft(act,target);});
     if(solved && !local.graftSolved) { local.graftSolved=true; setTimeout(()=>finishGraft(act,target), 800); }
   }
